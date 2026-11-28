@@ -157,6 +157,7 @@ body[data-app="books"]{--sec:var(--books)}
 .hbody{padding:18px 22px 22px;display:flex;flex-direction:column;gap:14px;flex:1}
 .hbody .btn{align-self:flex-start;margin-top:auto}
 .hbody .meta{margin:0;font-size:.88rem;color:var(--muted)}
+.hbody .meta b{color:var(--fg);font-weight:700}
 .avs{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
 .hav{width:52px;height:52px;border-radius:50%;padding:0;border:0;overflow:hidden;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--c);background:var(--raised);font-family:var(--display);font-weight:700;font-size:.8rem;color:var(--c);display:grid;place-items:center}
 .hav img{width:100%;height:100%;object-fit:cover;display:block}
@@ -819,6 +820,12 @@ function renderShelf(key){
     </div>
   </section>`);
 }
+function homeAvs(list,thumb,attrs,color){
+  const t=x=>Math.max(x.createdAt||0,x.startedAt||0,x.finishedAt||0,x.boughtAt||0);
+  const items=[...list].sort((a,b)=>t(b)-t(a)),max=7;
+  return `<div class="avs">${items.slice(0,max).map(x=>`<button class="hav" ${attrs(x)} style="--c:${color}" title="${esc(x.title)}" aria-label="Abrir ${esc(x.title)}">${thumb(x.photo,x.title)}</button>`).join("")}${items.length>max?`<span class="more">+${items.length-max}</span>`:""}</div>`;
+}
+const nowText=(label,names)=>`<b>${label}:</b> ${names.slice(0,3).join(" · ")}${names.length>3?` y ${names.length-3} más`:""}`;
 function homeShelf(key,thumb){
   const C=SHELF[key],all=S[C.col];
   const mc={pending:0,watching:0,done:0};all.forEach(m=>{if(!(C.own&&m.own==="wish")&&m.status in mc)mc[m.status]++;});
@@ -827,12 +834,11 @@ function homeShelf(key,thumb){
   const wl=C.own?all.filter(m=>m.own==="wish").sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)):[];
   return `<article class="hcard" style="--c:${C.color}">
     <div class="banner"><span class="label">${C.h2}</span><h2>${C.icon} ${C.h2}</h2>
-      <p class="gsub">${mt?`${C.seenH} ${mc.done} de ${mt} (${mp}%)${wl.length?` · ${wl.length} en tu lista de deseos`:""}`:wl.length?`Tienes ${wl.length} libro${wl.length>1?"s":""} en tu lista de deseos.`:C.homeNone}</p>
-      ${mt?`<div class="gprog" role="progressbar" aria-valuenow="${mp}" aria-valuemin="0" aria-valuemax="100"><span style="width:${mp}%"></span></div>`:""}
+      ${all.length?homeAvs(all,thumb,m=>`data-hsh="${key}" data-hst="${C.own&&m.own==="wish"?"wish":esc(m.status)}"`,C.color):`<p class="gsub">${C.homeNone}</p>`}
     </div>
     <div class="hbody">
       <div class="stats">${C.own?`<button class="chip wish chipbtn" data-hsh="${key}" data-hst="wish" title="Ver tu lista de deseos"><span class="label">Quiero</span><b class="num">${wl.length}</b></button>`:""}<div class="chip cine"><span class="label">${C.st.watching.l}</span><b class="num">${mc.watching}</b></div><div class="chip pend"><span class="label">${C.st.pending.l}</span><b class="num">${mc.pending}</b></div><div class="chip done"><span class="label">${C.st.done.l}</span><b class="num">${mc.done}</b></div></div>
-      ${now.length?`<div><span class="label">${C.homeNow}</span><div class="nowrow">${now.map(m=>`<button class="nowg nowm" data-hsh="${key}" data-hst="watching"><span class="cv">${thumb(m.photo,m.title)}</span><span class="t">${esc(m.title)}${epLabel(m,C)?" · "+epLabel(m,C):""}</span></button>`).join("")}</div></div>`:`<p class="meta">${C.homeIdle}</p>`}
+      <p class="meta">${now.length?nowText(C.homeNow,now.map(m=>esc(m.title)+(epLabel(m,C)?` (${epLabel(m,C)})`:""))):C.homeIdle}</p>
       <button class="btn" data-app="${key}">${C.go}</button>
     </div>
   </article>`;
@@ -878,12 +884,11 @@ function renderHome(){
     </article>
     <article class="hcard" style="--c:var(--play)">
       <div class="banner"><span class="label">Juegos</span><h2>🎮 Mis juegos</h2>
-        <p class="gsub">${total?`Has terminado ${c.done} de ${total} (${pct}%)`:"Aún no has apuntado ningún juego."}</p>
-        ${total?`<div class="gprog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>`:""}
+        ${S.games.length?homeAvs(S.games,thumb,g=>`data-hgt="${esc(g.status)}"`,"var(--play)"):`<p class="gsub">Aún no has apuntado ningún juego.</p>`}
       </div>
       <div class="hbody">
         <div class="stats"><div class="chip play"><span class="label">En progreso</span><b class="num">${c.playing}</b></div><div class="chip pend"><span class="label">Pendientes</span><b class="num">${c.pending}</b></div><div class="chip done"><span class="label">Terminados</span><b class="num">${c.done}</b></div></div>
-        ${playing.length?`<div><span class="label">Jugando ahora</span><div class="nowrow">${playing.map(g=>`<button class="nowg" data-hgt="playing"><span class="cv">${thumb(g.photo,g.title)}</span><span class="t">${esc(g.title)}</span></button>`).join("")}</div></div>`:`<p class="meta">No estás jugando a nada ahora mismo.</p>`}
+        <p class="meta">${playing.length?nowText("Jugando ahora",playing.map(g=>esc(g.title))):"No estás jugando a nada ahora mismo."}</p>
         <button class="btn" data-app="games" style="background:var(--play);box-shadow:0 6px 16px -8px var(--play);color:var(--surface)">Ir a mis juegos →</button>
       </div>
     </article>
