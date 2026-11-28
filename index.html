@@ -127,7 +127,7 @@ body[data-app="manga"]{--sec:var(--manga)}
 body[data-app="books"]{--sec:var(--books)}
 @media (max-width:620px){.apps{flex-wrap:wrap;overflow:visible}}
 .chip.cine b{color:var(--c,var(--sec))}
-.tab[data-mtab="watching"]{--tc:var(--sec)}.tab[data-mtab="pending"]{--tc:var(--pend)}.tab[data-mtab="done"]{--tc:var(--own)}
+.tab[data-mtab="wish"]{--tc:var(--accent)}.tab[data-mtab="watching"]{--tc:var(--sec)}.tab[data-mtab="pending"]{--tc:var(--pend)}.tab[data-mtab="done"]{--tc:var(--own)}
 .mcard .pcimg{aspect-ratio:2/3}
 .mcard.st-watching .pcimg{box-shadow:0 0 0 2px var(--sec),0 12px 26px -12px var(--sec)}
 .badge.watching{background:var(--sec);color:var(--on-color)}
@@ -754,45 +754,47 @@ function shelfCard(m,C){
   const st=C.st[m.status]||C.st.pending,ed=S.canWrite&&S.assets,t=m.type||C.defType;
   const img=S.uploading==="i:"+m.id?`<span class="ph">…</span>`:m.photo?`<img src="${blob(m.photo)}" alt="${C.poster} de ${esc(m.title)}" loading="lazy">`:`<span class="ph">${esc(initials(m.title))}</span>`;
   const r=+m.rating||0;
-  const stars=m.status==="done"?(S.canWrite?`<div class="stars" aria-label="Nota">${[1,2,3,4,5].map(n=>`<button class="star${n<=r?" on":""}" data-act="mrate" data-i="${m.id}" data-r="${n}" aria-label="${n} estrella${n>1?"s":""}">★</button>`).join("")}</div>`:r?`<div class="stars" aria-label="${r} de 5">${[1,2,3,4,5].map(n=>`<span class="star${n<=r?" on":""}">★</span>`).join("")}</div>`:""):"";
+  const stars=m.status==="done"&&!(C.own&&m.own==="wish")?(S.canWrite?`<div class="stars" aria-label="Nota">${[1,2,3,4,5].map(n=>`<button class="star${n<=r?" on":""}" data-act="mrate" data-i="${m.id}" data-r="${n}" aria-label="${n} estrella${n>1?"s":""}">★</button>`).join("")}</div>`:r?`<div class="stars" aria-label="${r} de 5">${[1,2,3,4,5].map(n=>`<span class="star${n<=r?" on":""}">★</span>`).join("")}</div>`:""):"";
   const when=m.status==="done"&&m.finishedAt?C.doneWhen(m)+fdate(m.finishedAt):m.status==="watching"&&m.startedAt?C.startWhen+fdate(m.startedAt):"";
-  const ep=epLabel(m,C),pr=C.prog(t),full=epFull(m);
+  const wish=C.own&&m.own==="wish";
+  const ep=epLabel(m,C),pr=C.prog(t)&&!wish,full=epFull(m);
   const epBtn=S.canWrite&&m.status==="watching"&&!full?`<button class="epbtn" data-act="mep" data-i="${m.id}" aria-label="${C.plusAria}">${C.plus}</button>`:"";
   const eprow=pr&&(ep||m.status==="watching")?`<span class="eprow${full?" full":""}"><span class="epl">${full?"✓ ":""}${ep||"Sin empezar"}</span>${epBtn}</span>${+m.eps?`<span class="epbar" role="progressbar" aria-valuenow="${Math.min(+m.episode||0,+m.eps)}" aria-valuemin="0" aria-valuemax="${+m.eps}"><span style="width:${Math.min(100,Math.round((+m.episode||0)/(+m.eps)*100))}%"></span></span>`:""}`:"";
   const c=S.confirm==="i:"+m.id;
   const main=m.status==="pending"?`<button class="watch" data-act="mstart" data-i="${m.id}">${C.start}</button>`:m.status==="watching"?`<button class="got" data-act="mdone" data-i="${m.id}">${C.doneBtn}</button>`:`<button data-act="mstart" data-i="${m.id}">${C.again}</button>`;
-  const actions=c?`<div class="acts"><span class="confirm full">¿Borrar? <button class="del" data-act="delmedia" data-i="${m.id}">Sí, borrar</button><button data-act="cancel">No</button></span></div>`:`<div class="acts">${C.own&&m.own==="wish"?`<button class="got" data-act="mown" data-i="${m.id}">✓ ¡Conseguido!</button>`:""}${main}<span class="icons">${ed&&!m.photo?`<button class="ib" data-act="pcphoto" data-i="${m.id}" aria-label="Añadir ${C.poster.toLowerCase()}" title="Añadir ${C.poster.toLowerCase()}">${ICON.cam}</button>`:""}<button class="ib" data-act="medit" data-i="${m.id}" aria-label="Editar" title="Editar">${ICON.edit}</button><button class="ib del" data-act="askitem" data-i="${m.id}" aria-label="Borrar" title="Borrar">${ICON.trash}</button></span></div>`;
+  const actions=c?`<div class="acts"><span class="confirm full">¿Borrar? <button class="del" data-act="delmedia" data-i="${m.id}">Sí, borrar</button><button data-act="cancel">No</button></span></div>`:`<div class="acts">${wish?`<button class="got" data-act="mown" data-i="${m.id}">✓ ¡Conseguido!</button>`:main}<span class="icons">${ed&&!m.photo?`<button class="ib" data-act="pcphoto" data-i="${m.id}" aria-label="Añadir ${C.poster.toLowerCase()}" title="Añadir ${C.poster.toLowerCase()}">${ICON.cam}</button>`:""}<button class="ib" data-act="medit" data-i="${m.id}" aria-label="Editar" title="Editar">${ICON.edit}</button><button class="ib del" data-act="askitem" data-i="${m.id}" aria-label="Borrar" title="Borrar">${ICON.trash}</button></span></div>`;
   return `<article class="pcard gcard mcard st-${esc(m.status)}">
     ${ed?`<button class="pcimg" data-act="pcphoto" data-i="${m.id}" aria-label="${m.photo?"Cambiar":"Añadir"} ${C.poster.toLowerCase()}">${img}</button>`:`<div class="pcimg">${img}</div>`}
-    <span class="badge ${esc(m.status)}">${st.ic}</span>
+    ${wish?`<span class="badge wish">♡</span>`:`<span class="badge ${esc(m.status)}">${st.ic}</span>`}
     <div class="pcinfo">${S.canWrite&&S.editing===m.id?shelfEdit(m,C):`<span class="pcmem">${esc(m.title)}</span><span class="chiprow">${C.own&&m.own==="own"?`<span class="plat ownchip">✓ Lo tengo</span>`:C.own&&m.own==="wish"?`<span class="plat wishchip">♡ Lo quiero</span>`:""}<span class="plat">${typeL(C,t)}</span>${m.platform?`<span class="plat">${esc(m.platform)}</span>`:""}</span>${eprow}${stars}${m.notes?`<span class="meta">${esc(m.notes)}</span>`:""}${when?`<span class="meta">${when}</span>`:""}${S.canWrite?actions:""}`}</div>
   </article>`;
 }
 function renderShelf(key){
   setChrome();
   const C=SHELF[key],sh=S.shs[key],all=S[C.col];
-  const c={pending:0,watching:0,done:0};all.forEach(m=>{if(m.status in c)c[m.status]++;});
+  const isWish=m=>C.own&&m.own==="wish";
+  const c={pending:0,watching:0,done:0};all.forEach(m=>{if(!isWish(m)&&m.status in c)c[m.status]++;});
   $("#totals").innerHTML=`<div class="chip done"><span class="label">${C.st.done.l}</span><b class="num">${c.done}</b></div><div class="chip cine"><span class="label">${C.st.watching.l}</span><b class="num">${c.watching}</b></div><div class="chip pend"><span class="label">${C.st.pending.l}</span><b class="num">${c.pending}</b></div>`;
   const plats=[...new Set(all.map(m=>(m.platform||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
   if(sh.plat&&!plats.includes(sh.plat))sh.plat="";
-  const TABS=C.own?[...SKEYS,"all"]:SKEYS;const q=sh.q.trim().toLowerCase(),cur=TABS.includes(sh.tab)?sh.tab:"watching",CS=cur==="all"?{l:"Todos",ic:"📚"}:C.st[cur];c.all=all.length;
-  const nOwn=all.filter(m=>m.own==="own").length,nWish=all.filter(m=>m.own==="wish").length;
+  const TABS=C.own?["wish",...SKEYS,"all"]:SKEYS;const TL=k=>k==="all"?{l:"Todos",ic:"📚"}:k==="wish"?{l:"Quiero",ic:"♡"}:C.st[k];const q=sh.q.trim().toLowerCase(),cur=TABS.includes(sh.tab)?sh.tab:"watching",CS=TL(cur);c.all=all.length;
+  const nOwn=all.filter(m=>m.own==="own").length,nWish=all.filter(m=>m.own==="wish").length;c.wish=nWish;
   const key2=m=>cur==="done"?(m.finishedAt||m.createdAt||0):cur==="watching"?(m.startedAt||m.createdAt||0):(m.createdAt||0);
   const typeOk=m=>!sh.type||(m.type||C.defType)===sh.type;
-  const list=all.filter(m=>(cur==="all"||m.status===cur)&&typeOk(m)&&(!sh.own||m.own===sh.own)&&(!sh.plat||(m.platform||"").trim()===sh.plat)&&(!q||[m.title,m.platform,m.notes].join(" ").toLowerCase().includes(q))).sort((a,b)=>key2(b)-key2(a));
-  const ft=sh.form||C.defType,pr=C.prog(ft);
-  const total=all.length,pct=total?Math.round(c.done/total*100):0;
+  const list=all.filter(m=>(cur==="all"?(!sh.own||m.own===sh.own):cur==="wish"?isWish(m):(m.status===cur&&!isWish(m)))&&typeOk(m)&&(!sh.plat||(m.platform||"").trim()===sh.plat)&&(!q||[m.title,m.platform,m.notes].join(" ").toLowerCase().includes(q))).sort((a,b)=>key2(b)-key2(a));
+  const ft=sh.form||C.defType,pr=C.prog(ft)&&cur!=="wish";
+  const total=all.length,readN=all.filter(m=>!isWish(m)).length,pct=readN?Math.round(c.done/readN*100):0;
   const byType=C.types.map(([k,sg,,pl])=>{const n=all.filter(m=>(m.type||C.defType)===k).length;return n?`${n} ${n===1?sg.toLowerCase():pl}`:"";}).filter(Boolean).join(" · ");
   const typeChips=[["","Todo"],...C.types.map(([k,,pl])=>[k,pl])];
-  const filtered=q||sh.plat||sh.type||sh.own;
+  const filtered=q||sh.plat||sh.type||(cur==="all"&&sh.own);
   setMain(`<section class="page" style="--c:${C.color}">
     <div class="banner">
       <h2>${C.h2}</h2>
-      <p class="gsub">${total?`${byType} · ${C.seen} ${c.done} de ${total}${C.own&&(nOwn||nWish)?` · tienes ${nOwn} · quieres ${nWish}`:""}`:C.intro}</p>
+      <p class="gsub">${total?`${byType} · ${C.seen} ${c.done} de ${readN}${C.own&&(nOwn||nWish)?` · tienes ${nOwn} · quieres ${nWish}`:""}`:C.intro}</p>
       ${total?`<div class="gprog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>`:""}
     </div>
     <div class="tabsbar">
-      <div class="tabs" role="tablist">${TABS.map(k=>{const s=k==="all"?{l:"Todos",ic:"📚"}:C.st[k];return `<button class="tab" role="tab" data-mtab="${k}" aria-selected="${k===cur}">${s.ic} ${s.l}<span class="pill num">${c[k]}</span></button>`;}).join("")}</div>
+      <div class="tabs" role="tablist">${TABS.map(k=>{const s=TL(k);return `<button class="tab" role="tab" data-mtab="${k}" aria-selected="${k===cur}">${s.ic} ${s.l}<span class="pill num">${c[k]}</span></button>`;}).join("")}</div>
       <input type="text" class="search" id="mq" placeholder="${C.search}" value="${esc(sh.q)}" aria-label="${C.search}">
     </div>
     <div class="body">
@@ -803,23 +805,23 @@ function renderShelf(key){
           <label><span class="label">Tipo</span><select id="mType">${C.types.map(([k,l])=>`<option value="${k}"${k===ft?" selected":""}>${l}</option>`).join("")}</select></label>
           <label><span class="label">${C.plat}</span><input type="text" id="mPlat" list="${C.list}" placeholder="${C.platPh}" maxlength="40"></label>
           ${pr?`${C.season?`<label><span class="label">Temporada</span><input type="number" id="mSeason" min="1" placeholder="1" inputmode="numeric"></label>`:""}<label><span class="label">${C.cur}</span><input type="number" id="mEp" min="0" placeholder="0" inputmode="numeric"></label><label class="${C.season?"full":""}"><span class="label">${C.tot}</span><input type="number" id="mEps" min="1" placeholder="${C.totPh||"p. ej. 11"}" inputmode="numeric"></label>`:""}
-          ${C.own?`<label class="full"><span class="label">¿Lo tienes?</span><select id="mOwn"><option value="">Sin indicar</option><option value="own">✓ Lo tengo</option><option value="wish">♡ Lo quiero</option></select></label>`:""}
+          ${C.own&&cur!=="wish"?`<label class="full"><span class="label">¿Lo tienes?</span><select id="mOwn"><option value="own">✓ Lo tengo</option><option value="">Sin indicar (prestado, biblioteca…)</option></select></label>`:""}
           <label class="full"><span class="label">Notas</span><input type="text" id="mNotes" maxlength="200" placeholder="${C.notesPh}"></label>
-          <button class="btn full" type="submit" ${S.pcBusy?"disabled":""}>${S.pcBusy?"Subiendo…":cur==="all"?"Añadir a Pendientes":"Añadir a "+CS.l}</button>
+          <button class="btn full" type="submit" ${S.pcBusy?"disabled":""}>${S.pcBusy?"Subiendo…":cur==="all"?"Añadir a Pendientes":cur==="wish"?"Añadir a Quiero":"Añadir a "+CS.l}</button>
         </div>
       </form>`:`<p class="ro">Estás viendo la lista en modo lectura.</p>`}
-      ${C.own?`<div class="mchips" aria-label="Filtrar por si lo tienes">${[["","Todos"],["own","✓ Lo tengo"],["wish","♡ Lo quiero"]].map(([k,l])=>`<button class="mchip" data-mo="${k}" aria-pressed="${(sh.own||"")===k}">${l}</button>`).join("")}</div>`:""}
+      ${C.own&&cur==="all"?`<div class="mchips" aria-label="Filtrar por si lo tienes">${[["","Todos"],["own","✓ Lo tengo"],["wish","♡ Lo quiero"]].map(([k,l])=>`<button class="mchip" data-mo="${k}" aria-pressed="${(sh.own||"")===k}">${l}</button>`).join("")}</div>`:""}
       <div class="mchips" aria-label="Filtrar por tipo">${typeChips.map(([k,l])=>`<button class="mchip" data-mt="${k}" aria-pressed="${sh.type===k}">${l}</button>`).join("")}</div>
       ${plats.length>1?`<div class="mchips" aria-label="Filtrar por ${C.plat.toLowerCase()}"><button class="mchip" data-mpf="" aria-pressed="${!sh.plat}">Todas</button>${plats.map(p=>`<button class="mchip" data-mpf="${esc(p)}" aria-pressed="${sh.plat===p}">${esc(p)}</button>`).join("")}</div>`:""}
-      ${list.length?`<div class="pcgrid">${list.map(m=>shelfCard(m,C)).join("")}</div>`:`<div class="empty"><span class="sleeve"></span><h3>${filtered?"Nada coincide con el filtro":cur==="all"?"Aún no has apuntado ningún libro":C.empty[cur]}</h3><p>${filtered?"Prueba con otra palabra o elige «Todo».":cur==="done"?C.hintDone:C.hintAdd}</p></div>`}
+      ${list.length?`<div class="pcgrid">${list.map(m=>shelfCard(m,C)).join("")}</div>`:`<div class="empty"><span class="sleeve"></span><h3>${filtered?"Nada coincide con el filtro":cur==="all"?"Aún no has apuntado ningún libro":cur==="wish"?"No tienes libros en tu lista de deseos":C.empty[cur]}</h3><p>${filtered?"Prueba con otra palabra o elige «Todo».":cur==="wish"?"Apunta aquí los libros que quieres conseguir. Cuando los tengas, pulsa «¡Conseguido!».":cur==="done"?C.hintDone:C.hintAdd}</p></div>`}
     </div>
   </section>`);
 }
 function homeShelf(key,thumb){
   const C=SHELF[key],all=S[C.col];
-  const mc={pending:0,watching:0,done:0};all.forEach(m=>{if(m.status in mc)mc[m.status]++;});
-  const mt=all.length,mp=mt?Math.round(mc.done/mt*100):0;
-  const now=all.filter(m=>m.status==="watching").sort((a,b)=>(b.startedAt||0)-(a.startedAt||0)).slice(0,6);
+  const mc={pending:0,watching:0,done:0};all.forEach(m=>{if(!(C.own&&m.own==="wish")&&m.status in mc)mc[m.status]++;});
+  const mt=all.filter(m=>!(C.own&&m.own==="wish")).length,mp=mt?Math.round(mc.done/mt*100):0;
+  const now=all.filter(m=>m.status==="watching"&&!(C.own&&m.own==="wish")).sort((a,b)=>(b.startedAt||0)-(a.startedAt||0)).slice(0,6);
   return `<article class="hcard" style="--c:${C.color}">
     <div class="banner"><span class="label">${C.h2}</span><h2>${C.icon} ${C.h2}</h2>
       <p class="gsub">${mt?`${C.seenH} ${mc.done} de ${mt} (${mp}%)`:C.homeNone}</p>
@@ -1041,7 +1043,7 @@ document.addEventListener("click",e=>{
   if(a==="mdone"){const C=curShelf();if(!C)return;write(()=>db.doc(C.col+"/"+id).update({status:"done",finishedAt:Date.now()}));toast(C.toastDone);return;}
   if(a==="mep"){const C=curShelf();if(!C)return;const m=S[C.col].find(x=>x.id===id);if(!m||epFull(m))return;const ne=Math.min(+m.eps||Infinity,(+m.episode||0)+(C.step||1));const u={episode:ne};if(C.season)u.season=+m.season||1;write(()=>db.doc(C.col+"/"+id).update(u));if(+m.eps&&ne>=+m.eps)toast(`${C.last} ${ne}/${+m.eps} · Pulsa «${C.doneBtn.replace(/^\S+\s/,"")}» para terminarlo`);return;}
 
-  if(a==="mown"){const C=curShelf();if(!C)return;write(()=>db.doc(C.col+"/"+id).update({own:"own",boughtAt:Date.now()}));toast("¡Conseguido! Ahora lo tienes ✓");return;}
+  if(a==="mown"){const C=curShelf();if(!C)return;write(()=>db.doc(C.col+"/"+id).update({own:"own",boughtAt:Date.now(),status:"pending"}));toast("¡Conseguido! Ya está en Pendientes ✓");return;}
   if(a==="mrate"){const C=curShelf();if(!C)return;const m=S[C.col].find(x=>x.id===id);const n=+b.dataset.r;write(()=>db.doc(C.col+"/"+id).update({rating:m&&+m.rating===n?0:n}));return;}
   if(a==="delmedia"){const C=curShelf();if(!C)return;S.confirm=null;const ph=(S[C.col].find(x=>x.id===id)||{}).photo;write(async()=>{await db.doc(C.col+"/"+id).delete();if(ph&&S.assets)S.assets.delete(ph).catch(()=>{});});return;}
   if(a==="rate"){const g=S.games.find(x=>x.id===id);const n=+b.dataset.r;write(()=>db.doc("games/"+id).update({rating:g&&+g.rating===n?0:n}));return;}
@@ -1101,11 +1103,11 @@ document.addEventListener("submit",e=>{
   }
   if(e.target.id==="fMedia"){
     const C=curShelf();if(!C||S.pcBusy)return;
-    const sh=S.shs[S.app],tab=SKEYS.includes(sh.tab)?sh.tab:sh.tab==="all"?"pending":"watching";
+    const sh=S.shs[S.app],tab=SKEYS.includes(sh.tab)?sh.tab:"pending";
     const title=$("#mTitle").value.trim();if(!title)return;
     const now=Date.now(),tv=$("#mType").value,type=C.types.some(x=>x[0]===tv)?tv:C.defType;
     const data={title,type,platform:$("#mPlat").value.trim(),notes:$("#mNotes").value.trim(),status:tab,rating:0,createdAt:now};
-    if(C.own&&$("#mOwn"))data.own=$("#mOwn").value;
+    if(C.own)data.own=sh.tab==="wish"?"wish":($("#mOwn")?$("#mOwn").value:"own");
     if(C.prog(type)){const sn=parseInt(($("#mSeason")||{}).value,10),en=parseInt(($("#mEp")||{}).value,10),tn=parseInt(($("#mEps")||{}).value,10);if(C.season&&sn>0)data.season=sn;if(tn>0)data.eps=tn;if(en>=0)data.episode=tn>0?Math.min(en,tn):en;}
     if(tab==="watching")data.startedAt=now;if(tab==="done")data.finishedAt=now;
     const file=S.pcFile;S.pcBusy=true;render();
