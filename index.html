@@ -147,6 +147,7 @@ body[data-app="books"]{--sec:var(--books)}
 .eprow.full+.epbar span{background:var(--own)}
 .nowg.nowm .cv{box-shadow:0 0 0 2px var(--c),0 10px 22px -10px var(--c);aspect-ratio:2/3;width:86px}
 .nowg.nowm{width:86px}
+.nowg.nowm.nowwish .cv{box-shadow:0 0 0 2px var(--accent),0 10px 22px -10px var(--accent)}
 @media (max-width:520px){.appbtn{padding:10px 8px 12px;font-size:.72rem;letter-spacing:.03em}.appbtn .lg{display:none}.tabs{flex-wrap:wrap;overflow:visible}.tab{padding:10px 8px 12px;font-size:.9rem}}
 @media (prefers-reduced-motion:no-preference){.mcard.st-watching:hover .pcimg{box-shadow:0 0 0 2px var(--sec),0 18px 34px -12px var(--sec)}}
 .home{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
@@ -822,14 +823,16 @@ function homeShelf(key,thumb){
   const mc={pending:0,watching:0,done:0};all.forEach(m=>{if(!(C.own&&m.own==="wish")&&m.status in mc)mc[m.status]++;});
   const mt=all.filter(m=>!(C.own&&m.own==="wish")).length,mp=mt?Math.round(mc.done/mt*100):0;
   const now=all.filter(m=>m.status==="watching"&&!(C.own&&m.own==="wish")).sort((a,b)=>(b.startedAt||0)-(a.startedAt||0)).slice(0,6);
+  const wl=C.own?all.filter(m=>m.own==="wish").sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)):[];
   return `<article class="hcard" style="--c:${C.color}">
     <div class="banner"><span class="label">${C.h2}</span><h2>${C.icon} ${C.h2}</h2>
-      <p class="gsub">${mt?`${C.seenH} ${mc.done} de ${mt} (${mp}%)`:C.homeNone}</p>
+      <p class="gsub">${mt?`${C.seenH} ${mc.done} de ${mt} (${mp}%)${wl.length?` · ${wl.length} en tu lista de deseos`:""}`:wl.length?`Tienes ${wl.length} libro${wl.length>1?"s":""} en tu lista de deseos.`:C.homeNone}</p>
       ${mt?`<div class="gprog" role="progressbar" aria-valuenow="${mp}" aria-valuemin="0" aria-valuemax="100"><span style="width:${mp}%"></span></div>`:""}
     </div>
     <div class="hbody">
-      <div class="stats"><div class="chip cine"><span class="label">${C.st.watching.l}</span><b class="num">${mc.watching}</b></div><div class="chip pend"><span class="label">${C.st.pending.l}</span><b class="num">${mc.pending}</b></div><div class="chip done"><span class="label">${C.st.done.l}</span><b class="num">${mc.done}</b></div></div>
+      <div class="stats">${C.own?`<div class="chip wish"><span class="label">Quiero</span><b class="num">${wl.length}</b></div>`:""}<div class="chip cine"><span class="label">${C.st.watching.l}</span><b class="num">${mc.watching}</b></div><div class="chip pend"><span class="label">${C.st.pending.l}</span><b class="num">${mc.pending}</b></div><div class="chip done"><span class="label">${C.st.done.l}</span><b class="num">${mc.done}</b></div></div>
       ${now.length?`<div><span class="label">${C.homeNow}</span><div class="nowrow">${now.map(m=>`<button class="nowg nowm" data-hsh="${key}" data-hst="watching"><span class="cv">${thumb(m.photo,m.title)}</span><span class="t">${esc(m.title)}${epLabel(m,C)?" · "+epLabel(m,C):""}</span></button>`).join("")}</div></div>`:`<p class="meta">${C.homeIdle}</p>`}
+      ${wl.length?`<div><span class="label">En tu lista de deseos</span><div class="nowrow">${wl.slice(0,6).map(m=>`<button class="nowg nowm nowwish" data-hsh="${key}" data-hst="wish"><span class="cv">${thumb(m.photo,m.title)}</span><span class="t">${esc(m.title)}</span></button>`).join("")}</div></div>`:""}
       <button class="btn" data-app="${key}">${C.go}</button>
     </div>
   </article>`;
@@ -857,8 +860,8 @@ function renderHome(){
     if(r.k==="i"){const i=r.x,g=grp(i.groupId),pc=isPc(i),nm=pc?(i.member||"Photocard")+(i.name?" · "+i.name:""):i.name;
       const verb=i.status==="own"&&i.boughtAt===r.t?"Conseguiste":i.status==="own"?"Añadiste a Tengo":"Añadiste a Quiero";
       return `<li><button class="rbtn" data-hg="${esc(i.groupId)}" data-hsec="${pc?"pc":"merch"}" data-htab="${esc(i.status)}"><span class="rth">${thumb(i.photo||g.photo,nm)}</span><span class="rtx"><b>${esc(nm)}</b><small>${verb} · ${esc(g.name||"")} · ${pc?"Photocard":esc(i.kind)}</small></span><span class="rwhen">${ago(r.t)}</span></button></li>`;}
-    if(r.k==="m"){const C=SHELF[r.sh],m=r.x,verb=m.status==="done"&&m.finishedAt===r.t?C.doneVerb(m):m.status==="watching"&&m.startedAt===r.t?"Empezaste":"Añadiste a "+((C.st[m.status]||{}).l||C.h2);
-      return `<li><button class="rbtn" data-hsh="${r.sh}" data-hst="${esc(m.status)}"><span class="rth">${thumb(m.photo,m.title)}</span><span class="rtx"><b>${esc(m.title)}</b><small>${verb} · ${C.icon} ${typeL(C,m.type||C.defType)}${m.platform?" · "+esc(m.platform):""}</small></span><span class="rwhen">${ago(r.t)}</span></button></li>`;}
+    if(r.k==="m"){const C=SHELF[r.sh],m=r.x,wish=C.own&&m.own==="wish",verb=wish?"Añadiste a Quiero":m.status==="done"&&m.finishedAt===r.t?C.doneVerb(m):m.status==="watching"&&m.startedAt===r.t?"Empezaste":"Añadiste a "+((C.st[m.status]||{}).l||C.h2);
+      return `<li><button class="rbtn" data-hsh="${r.sh}" data-hst="${wish?"wish":esc(m.status)}"><span class="rth">${thumb(m.photo,m.title)}</span><span class="rtx"><b>${esc(m.title)}</b><small>${verb} · ${C.icon} ${typeL(C,m.type||C.defType)}${m.platform?" · "+esc(m.platform):""}</small></span><span class="rwhen">${ago(r.t)}</span></button></li>`;}
     const g=r.x,verb=g.status==="done"&&g.finishedAt===r.t?"Terminaste":g.status==="playing"&&g.startedAt===r.t?"Empezaste":"Añadiste a "+((GST.find(s=>s.k===g.status)||{}).l||"Juegos");
     return `<li><button class="rbtn" data-hgt="${esc(g.status)}"><span class="rth">${thumb(g.photo,g.title)}</span><span class="rtx"><b>${esc(g.title)}</b><small>${verb}${g.platform?" · "+esc(g.platform):""}</small></span><span class="rwhen">${ago(r.t)}</span></button></li>`;
   };
