@@ -485,6 +485,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--sec);box-shadow:0 0 0
   </form>
   <p class="loginmsg" id="loginMsg" role="status"></p>
 </div>
+<div id="sheetRoot"></div>
 <footer class="appfoot" id="appfoot" hidden>
   <span>Sesión: <b id="footUser"></b></span>
   <button class="link" id="footExport" type="button">Descargar copia</button>
@@ -643,6 +644,7 @@ function setChrome(){
   $("#brandLabel").textContent=h?"K-pop · Juegos · Pelis · Anime · Manga · Libros":g?"Pendientes · En progreso · Terminados":C?C.label:"Álbumes · Photocards · Merch";
   $("#brandTitle").innerHTML=h?'Mi Colección<span class="sticker">¡Hola!</span>':g?'Mis Juegos<span class="sticker">Gaming</span>':C?`${C.brand}<span class="sticker">${C.sticker}</span>`:'Mi Colección<span class="sticker">K-pop</span>';
   document.body.dataset.app=S.app;
+  if(S.app!=="kpop"){const sr=$("#sheetRoot");if(sr&&sr.innerHTML)sr.innerHTML="";}
   const solo=S.app!=="kpop";
   $("#rail").hidden=solo;$("#layout").classList.toggle("solo",solo);
   document.querySelectorAll(".appbtn").forEach(b=>b.setAttribute("aria-pressed",b.dataset.app===S.app));
@@ -933,12 +935,14 @@ function render(){
   if(S.sel&&!groups.find(g=>g.id===S.sel))S.sel=null;
   if(!S.sel&&groups.length)S.sel=groups[0].id;
 
+  let groupSheet="";
   let rail=(groups.length?`<span class="label">Mis grupos</span>`:"")+groups.map(g=>{const s=stats(g.id);return `<button class="gbtn" data-g="${g.id}" aria-current="${g.id===S.sel}" style="--c:${esc(g.color)}">${g.photo?`<img class="av" src="${blob(g.photo)}" alt="" loading="lazy">`:`<span class="av">${esc(initials(g.name))}</span>`}<span class="gname">${esc(g.name)}</span><span class="gcount num">${s.own}/${s.own+s.wish}</span></button>`}).join("");
   if(S.canWrite){
-    rail+=`<button type="button" class="newgroup" data-act="openadd" data-k="group">＋ Nuevo grupo</button>`+sheet("group","Nuevo grupo",`<form class="addgroup" id="fGroup"><input type="text" id="gName" placeholder="p. ej. Stray Kids" maxlength="40" required>${S.assets?`<label class="filelab">Foto (opcional)<input type="file" id="gPhoto" accept="image/*"></label>`:""}<span class="swhint">Color del grupo</span><div class="swatches">${COLORS.map(c=>`<button type="button" class="sw" data-c="${c}" style="--c:${c}" aria-label="Color ${c}" aria-pressed="${c===S.color}"></button>`).join("")}<label class="swc${COLORS.includes(S.color)?"":" on"}" title="Elegir otro color" style="--cc:${COLORS.includes(S.color)?"transparent":esc(S.color)}">＋<input type="color" id="gColor" value="${esc(S.color)}" aria-label="Elegir otro color"></label></div><button class="btn sm" type="submit">Añadir grupo</button></form>`);
+    rail+=`<button type="button" class="newgroup" data-act="openadd" data-k="group">＋ Nuevo grupo</button>`;groupSheet=sheet("group","Nuevo grupo",`<form class="addgroup" id="fGroup"><input type="text" id="gName" placeholder="p. ej. Stray Kids" maxlength="40" required>${S.assets?`<label class="filelab">Foto (opcional)<input type="file" id="gPhoto" accept="image/*"></label>`:""}<span class="swhint">Color del grupo</span><div class="swatches">${COLORS.map(c=>`<button type="button" class="sw" data-c="${c}" style="--c:${c}" aria-label="Color ${c}" aria-pressed="${c===S.color}"></button>`).join("")}<label class="swc${COLORS.includes(S.color)?"":" on"}" title="Elegir otro color" style="--cc:${COLORS.includes(S.color)?"transparent":esc(S.color)}">＋<input type="color" id="gColor" value="${esc(S.color)}" aria-label="Elegir otro color"></label></div><button class="btn sm" type="submit">Añadir grupo</button></form>`);
   }
   const gn=$("#gName"),gnv=gn?gn.value:"",gnf=gn&&document.activeElement===gn;
   $("#rail").innerHTML=rail;
+  $("#sheetRoot").innerHTML=groupSheet;
   const gn2=$("#gName");if(gn2&&gnv){gn2.value=gnv;}if(gn2&&gnf)gn2.focus();
 
   const g=groups.find(x=>x.id===S.sel);
