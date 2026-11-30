@@ -158,7 +158,30 @@ body[data-app="books"]{--sec:var(--books)}
 .hbody .btn{align-self:flex-start;margin-top:auto}
 .hbody .meta{margin:0;font-size:.88rem;color:var(--muted)}
 .hbody .meta b{color:var(--fg);font-weight:700}
-.avs{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.avs{display:flex;flex-wrap:nowrap;gap:0;margin-top:16px;padding-left:4px;align-items:center}
+.avs .hav{flex:none;margin-left:-12px;position:relative}
+.avs .hav:first-child{margin-left:0}
+.avs .hav:hover,.avs .hav:focus-visible{z-index:2}
+.avs .more{flex:none;margin-left:-12px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--raised);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--line);font-size:.85rem;position:relative;color:var(--fg);opacity:1}
+.tools{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.tools .search{margin-bottom:0}
+.addbtn{white-space:nowrap}
+.sheet{display:none}
+.sheet.open{display:flex;position:fixed;inset:0;z-index:60;background:rgba(5,6,10,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheetbox{width:100%;max-width:680px;max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px 20px;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);text-align:left}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sheethead h3{font-size:1.05rem}
+.sheetx{flex:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--raised);color:var(--fg);font-size:.95rem;padding:0}
+.sheetx:hover{border-color:var(--muted)}
+.sheetbox .additem,.sheetbox .addpc,.sheetbox .addgroup{border:0;padding:0;background:transparent;margin:0}
+.sheetbox .addgroup{min-width:0}
+.sheetbox .mfields{grid-template-columns:1fr 1fr}.sheetbox .mfields .name{grid-column:1/-1}.sheetbox .mfields .btn,.sheetbox .pcfields .btn{grid-column:1/-1;order:99}
+@media (max-width:540px){.sheetbox .mfields{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.sheet.open{align-items:flex-end;padding:0}.sheetbox{max-width:none;border-radius:18px 18px 0 0;max-height:88vh;padding-bottom:max(20px,env(safe-area-inset-bottom,0px))}}
+body:has(.sheet.open){overflow:hidden}
+.newgroup{margin-top:8px;padding:8px 10px;border-radius:8px;font-weight:700;color:var(--muted);border:1px dashed var(--line);background:none;text-align:left;width:100%}
+.newgroup:hover{color:var(--fg);border-color:var(--muted)}
+@media (max-width:780px){.newgroup{flex:1 1 100%;margin-top:4px}}
 .hav{width:52px;height:52px;border-radius:50%;padding:0;border:0;overflow:hidden;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--c);background:var(--raised);font-family:var(--display);font-weight:700;font-size:.8rem;color:var(--c);display:grid;place-items:center}
 .hav img{width:100%;height:100%;object-fit:cover;display:block}
 .more{align-self:center;font-weight:700;color:var(--fg);opacity:.75}
@@ -479,7 +502,7 @@ window.claude={use:async n=>{const api=await window.__fbReady;return api?api[n]|
 <script>
 const COLORS=["#e2307a","#ff6fa8","#f7a8c8","#e53935","#b71c3c","#f08a24","#ffb38a","#e2b714","#ffe066","#8bc34a","#22b893","#00897b","#9be7d8","#26c6da","#2d8fd9","#1a3e8c","#9cc9ff","#7b5cd6","#b39ddb","#c04fc0","#8d5a3b","#c8a27a","#5b5b6e","#bdbdc7","#ffffff","#111111"];
 const KINDS=["Álbum","Lightstick","Merch","Póster","Season's greetings","Otro"];
-const S={groups:[],items:[],sel:null,tab:"wish",color:COLORS[0],q:"",confirm:null,canWrite:false,ready:false,db:null,assets:null,uploading:null,sec:"merch",member:"",pcFile:null,pcPrev:null,pcBusy:false,pcTarget:null,editing:null,gedit:null,gcolor:null,media:[],anime:[],manga:[],books:[],shs:{media:{tab:"watching",type:"",plat:"",q:"",form:"movie"},anime:{tab:"watching",type:"",plat:"",q:"",form:"series"},manga:{tab:"watching",type:"",plat:"",q:"",form:"manga"},books:{tab:"watching",type:"",plat:"",q:"",form:"novel",own:""}},meType:null,app:"home",games:[],gtab:"playing",plat:"",gq:""};
+const S={groups:[],items:[],sel:null,tab:"wish",color:COLORS[0],q:"",confirm:null,canWrite:false,ready:false,db:null,assets:null,uploading:null,sec:"merch",member:"",pcFile:null,pcPrev:null,pcBusy:false,pcTarget:null,editing:null,adding:null,gedit:null,gcolor:null,media:[],anime:[],manga:[],books:[],shs:{media:{tab:"watching",type:"",plat:"",q:"",form:"movie"},anime:{tab:"watching",type:"",plat:"",q:"",form:"series"},manga:{tab:"watching",type:"",plat:"",q:"",form:"manga"},books:{tab:"watching",type:"",plat:"",q:"",form:"novel",own:""}},meType:null,app:"home",games:[],gtab:"playing",plat:"",gq:""};
 try{const gt=localStorage.getItem("kp-gtab");if(gt==="pending"||gt==="playing"||gt==="done")S.gtab=gt;}catch(e){}
 const HASH={home:"#inicio",kpop:"#kpop",games:"#juegos",media:"#pelis",anime:"#anime",manga:"#manga",books:"#libros"};
 const fromHash=h=>h==="#juegos"?"games":h==="#kpop"?"kpop":h==="#inicio"?"home":h==="#pelis"?"media":h==="#anime"?"anime":h==="#manga"?"manga":h==="#libros"?"books":null;
@@ -487,7 +510,7 @@ S.app=fromHash(location.hash)||"home";
 function goApp(a){S.app=a;S.editing=null;S.confirm=null;S.plat="";clearPc();const h=HASH[a]||"#inicio";if(location.hash!==h){try{history.replaceState(null,"",h)}catch(e){location.hash=h}}$("#main").innerHTML="";render();try{window.scrollTo(0,0)}catch(e){}}
 window.addEventListener("hashchange",()=>{const a=fromHash(location.hash);if(a&&a!==S.app)goApp(a);});
 let toastT=null;function toast(m){status(m);clearTimeout(toastT);toastT=setTimeout(()=>status(""),2600);}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.editing){S.editing=null;render();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.adding){S.adding=null;render();return;}if(e.key==="Escape"&&S.editing){S.editing=null;render();}});
 const isPc=i=>i.kind==="Photocard";
 try{const sc=localStorage.getItem("kp-sec");if(sc==="pc"||sc==="merch")S.sec=sc;}catch(e){}
 const upErr=e=>{const c=e&&e.code;return c==="quota_exceeded"||c==="too_large"?"La foto es demasiado grande o no queda espacio. Prueba con otra imagen.":c==="invalid_request"?"Ese formato de imagen no se puede usar. Prueba con JPG o PNG.":c==="invalid_argument"?"No tienes permiso para editar esta colección.":"No se pudo guardar. Revisa la conexión e inténtalo de nuevo.";};
@@ -513,6 +536,9 @@ async function replacePcPhoto(id,file){
     if(old&&old!==r.id)S.assets.delete(old).catch(()=>{});
     status("");
   }catch(e){status(upErr(e),true);}finally{S.uploading=null;render();}
+}
+function sheet(key,title,inner){
+  return `<div class="sheet${S.adding===key?" open":""}" data-sheet="${key}"><div class="sheetbox" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sheethead"><h3>${esc(title)}</h3><button type="button" class="sheetx" data-act="closeadd" aria-label="Cerrar">✕</button></div>${inner}</div></div>`;
 }
 function pcForm(own){
   const p=S.pcPrev;
@@ -663,10 +689,10 @@ function renderGames(){
     </div>
     <div class="tabsbar">
       <div class="tabs" role="tablist">${GST.map(s=>`<button class="tab" role="tab" data-gtab="${s.k}" aria-selected="${s.k===cur.k}">${s.ic} ${s.l}<span class="pill num">${c[s.k]}</span></button>`).join("")}</div>
-      <input type="text" class="search" id="gq" placeholder="Buscar juego…" value="${esc(S.gq)}" aria-label="Buscar juego">
+      <div class="tools"><input type="text" class="search" id="gq" placeholder="Buscar juego…" value="${esc(S.gq)}" aria-label="Buscar juego">${S.canWrite?`<button class="btn addbtn" type="button" data-act="openadd" data-k="game">＋ Añadir</button>`:""}</div>
     </div>
     <div class="body">
-      ${S.canWrite?`<form class="addpc" id="fGame">
+      ${S.canWrite?sheet("game","Añadir juego · "+cur.l,`<form class="addpc" id="fGame">
         ${S.assets?`<button type="button" class="pcpick" data-act="pickpc" aria-label="Elegir portada">${S.pcPrev?`<img src="${S.pcPrev}" alt="Vista previa">`:`<span>＋<small>Portada</small></span>`}</button>`:""}
         <div class="pcfields">
           <label class="full"><span class="label">Juego</span><input type="text" id="nTitle" placeholder="p. ej. Hollow Knight: Silksong" maxlength="100" required></label>
@@ -674,7 +700,7 @@ function renderGames(){
           <label><span class="label">Notas</span><input type="text" id="nNotes" maxlength="200" placeholder="Capítulo, horas, platino…"></label>
           <button class="btn full" type="submit" ${S.pcBusy?"disabled":""}>${S.pcBusy?"Subiendo…":"Añadir a "+cur.l}</button>
         </div>
-      </form>`:`<p class="ro">Estás viendo la lista en modo lectura.</p>`}
+      </form>`):`<p class="ro">Estás viendo la lista en modo lectura.</p>`}
       ${plats.length>1?`<div class="mchips" aria-label="Filtrar por plataforma"><button class="mchip" data-pf="" aria-pressed="${!S.plat}">Todas</button>${plats.map(p=>`<button class="mchip" data-pf="${esc(p)}" aria-pressed="${S.plat===p}">${esc(p)}</button>`).join("")}</div>`:""}
       ${list.length?`<div class="pcgrid">${list.map(gameCard).join("")}</div>`:`<div class="empty"><span class="sleeve"></span><h3>${q||S.plat?"Nada coincide con el filtro":cur.k==="done"?"Aún no has terminado ningún juego":cur.k==="playing"?"No estás jugando a nada ahora mismo":"No tienes juegos pendientes"}</h3><p>${q||S.plat?"Prueba con otra palabra o elige «Todas».":cur.k==="done"?"Cuando acabes uno, pulsa «¡Terminado!» en En progreso y ponle nota.":"Añade uno arriba con su portada y su plataforma."}</p></div>`}
     </div>
@@ -798,10 +824,10 @@ function renderShelf(key){
     </div>
     <div class="tabsbar">
       <div class="tabs" role="tablist">${TABS.map(k=>{const s=TL(k);return `<button class="tab" role="tab" data-mtab="${k}" aria-selected="${k===cur}">${s.ic} ${s.l}<span class="pill num">${c[k]}</span></button>`;}).join("")}</div>
-      <input type="text" class="search" id="mq" placeholder="${C.search}" value="${esc(sh.q)}" aria-label="${C.search}">
+      <div class="tools"><input type="text" class="search" id="mq" placeholder="${C.search}" value="${esc(sh.q)}" aria-label="${C.search}">${S.canWrite?`<button class="btn addbtn" type="button" data-act="openadd" data-k="shelf">＋ Añadir</button>`:""}</div>
     </div>
     <div class="body">
-      ${S.canWrite?`<form class="addpc" id="fMedia">
+      ${S.canWrite?sheet("shelf",C.h2+" · "+(cur==="all"?"Añadir a Pendientes":"Añadir a "+CS.l),`<form class="addpc" id="fMedia">
         ${S.assets?`<button type="button" class="pcpick" data-act="pickpc" aria-label="Elegir ${C.poster.toLowerCase()}">${S.pcPrev?`<img src="${S.pcPrev}" alt="Vista previa">`:`<span>＋<small>${C.poster}</small></span>`}</button>`:""}
         <div class="pcfields">
           <label class="full"><span class="label">Título</span><input type="text" id="mTitle" placeholder="${C.ph(ft)}" maxlength="100" required></label>
@@ -812,7 +838,7 @@ function renderShelf(key){
           <label class="full"><span class="label">Notas</span><input type="text" id="mNotes" maxlength="200" placeholder="${C.notesPh}"></label>
           <button class="btn full" type="submit" ${S.pcBusy?"disabled":""}>${S.pcBusy?"Subiendo…":cur==="all"?"Añadir a Pendientes":cur==="wish"?"Añadir a Quiero":"Añadir a "+CS.l}</button>
         </div>
-      </form>`:`<p class="ro">Estás viendo la lista en modo lectura.</p>`}
+      </form>`):`<p class="ro">Estás viendo la lista en modo lectura.</p>`}
       ${C.own&&cur==="all"?`<div class="mchips" aria-label="Filtrar por si lo tienes">${[["","Todos"],["own","✓ Lo tengo"],["wish","♡ Lo quiero"]].map(([k,l])=>`<button class="mchip" data-mo="${k}" aria-pressed="${(sh.own||"")===k}">${l}</button>`).join("")}</div>`:""}
       <div class="mchips" aria-label="Filtrar por tipo">${typeChips.map(([k,l])=>`<button class="mchip" data-mt="${k}" aria-pressed="${sh.type===k}">${l}</button>`).join("")}</div>
       ${plats.length>1?`<div class="mchips" aria-label="Filtrar por ${C.plat.toLowerCase()}"><button class="mchip" data-mpf="" aria-pressed="${!sh.plat}">Todas</button>${plats.map(p=>`<button class="mchip" data-mpf="${esc(p)}" aria-pressed="${sh.plat===p}">${esc(p)}</button>`).join("")}</div>`:""}
@@ -822,7 +848,7 @@ function renderShelf(key){
 }
 function homeAvs(list,thumb,attrs,color){
   const t=x=>Math.max(x.createdAt||0,x.startedAt||0,x.finishedAt||0,x.boughtAt||0);
-  const items=[...list].sort((a,b)=>t(b)-t(a)),max=7;
+  const items=[...list].sort((a,b)=>t(b)-t(a)),max=6;
   return `<div class="avs">${items.slice(0,max).map(x=>`<button class="hav" ${attrs(x)} style="--c:${color}" title="${esc(x.title)}" aria-label="Abrir ${esc(x.title)}">${thumb(x.photo,x.title)}</button>`).join("")}${items.length>max?`<span class="more">+${items.length-max}</span>`:""}</div>`;
 }
 const nowText=(label,names)=>`<b>${label}:</b> ${names.slice(0,3).join(" · ")}${names.length>3?` y ${names.length-3} más`:""}`;
@@ -874,7 +900,7 @@ function renderHome(){
   setMain(`<div class="home">
     <article class="hcard" style="--c:var(--accent)">
       <div class="banner"><span class="label">Colección</span><h2>💿 K-pop</h2>
-        ${groups.length?`<div class="avs">${groups.slice(0,8).map(g=>`<button class="hav" data-hg="${g.id}" style="--c:${esc(g.color)}" title="${esc(g.name)}" aria-label="Abrir ${esc(g.name)}">${thumb(g.photo,g.name)}</button>`).join("")}${groups.length>8?`<span class="more">+${groups.length-8}</span>`:""}</div>`:`<p class="gsub">Aún no tienes grupos. Crea el primero desde K-pop.</p>`}
+        ${groups.length?`<div class="avs">${groups.slice(0,6).map(g=>`<button class="hav" data-hg="${g.id}" style="--c:${esc(g.color)}" title="${esc(g.name)}" aria-label="Abrir ${esc(g.name)}">${thumb(g.photo,g.name)}</button>`).join("")}${groups.length>6?`<span class="more">+${groups.length-6}</span>`:""}</div>`:`<p class="gsub">Aún no tienes grupos. Crea el primero desde K-pop.</p>`}
       </div>
       <div class="hbody">
         <div class="stats"><div class="chip"><span class="label">Grupos</span><b class="num">${groups.length}</b></div><div class="chip own"><span class="label">Tengo</span><b class="num">${t.own}</b></div><div class="chip wish"><span class="label">Quiero</span><b class="num">${t.wish}</b></div><div class="chip"><span class="label">Gastado</span><b class="num">${eur(t.spent)}</b></div></div>
@@ -909,7 +935,7 @@ function render(){
 
   let rail=(groups.length?`<span class="label">Mis grupos</span>`:"")+groups.map(g=>{const s=stats(g.id);return `<button class="gbtn" data-g="${g.id}" aria-current="${g.id===S.sel}" style="--c:${esc(g.color)}">${g.photo?`<img class="av" src="${blob(g.photo)}" alt="" loading="lazy">`:`<span class="av">${esc(initials(g.name))}</span>`}<span class="gname">${esc(g.name)}</span><span class="gcount num">${s.own}/${s.own+s.wish}</span></button>`}).join("");
   if(S.canWrite){
-    rail+=`<details class="addwrap" id="addWrap"${!groups.length||S.addOpen?" open":""}><summary>＋ Nuevo grupo</summary><form class="addgroup" id="fGroup"><input type="text" id="gName" placeholder="p. ej. Stray Kids" maxlength="40" required>${S.assets?`<label class="filelab">Foto (opcional)<input type="file" id="gPhoto" accept="image/*"></label>`:""}<span class="swhint">Color del grupo</span><div class="swatches">${COLORS.map(c=>`<button type="button" class="sw" data-c="${c}" style="--c:${c}" aria-label="Color ${c}" aria-pressed="${c===S.color}"></button>`).join("")}<label class="swc${COLORS.includes(S.color)?"":" on"}" title="Elegir otro color" style="--cc:${COLORS.includes(S.color)?"transparent":esc(S.color)}">＋<input type="color" id="gColor" value="${esc(S.color)}" aria-label="Elegir otro color"></label></div><button class="btn sm" type="submit">Añadir grupo</button></form></details>`;
+    rail+=`<button type="button" class="newgroup" data-act="openadd" data-k="group">＋ Nuevo grupo</button>`+sheet("group","Nuevo grupo",`<form class="addgroup" id="fGroup"><input type="text" id="gName" placeholder="p. ej. Stray Kids" maxlength="40" required>${S.assets?`<label class="filelab">Foto (opcional)<input type="file" id="gPhoto" accept="image/*"></label>`:""}<span class="swhint">Color del grupo</span><div class="swatches">${COLORS.map(c=>`<button type="button" class="sw" data-c="${c}" style="--c:${c}" aria-label="Color ${c}" aria-pressed="${c===S.color}"></button>`).join("")}<label class="swc${COLORS.includes(S.color)?"":" on"}" title="Elegir otro color" style="--cc:${COLORS.includes(S.color)?"transparent":esc(S.color)}">＋<input type="color" id="gColor" value="${esc(S.color)}" aria-label="Elegir otro color"></label></div><button class="btn sm" type="submit">Añadir grupo</button></form>`);
   }
   const gn=$("#gName"),gnv=gn?gn.value:"",gnf=gn&&document.activeElement===gn;
   $("#rail").innerHTML=rail;
@@ -969,10 +995,10 @@ function render(){
         <button class="tab" role="tab" data-tab="wish" aria-selected="${!own}">♡ Quiero<span class="pill num">${cW}</span></button>
         <button class="tab" role="tab" data-tab="own" aria-selected="${own}">✓ Tengo<span class="pill num">${cO}</span></button>
       </div>
-      <input type="text" class="search" id="q" placeholder="Buscar en esta lista…" value="${esc(S.q)}" aria-label="Buscar">
+      <div class="tools"><input type="text" class="search" id="q" placeholder="Buscar en esta lista…" value="${esc(S.q)}" aria-label="Buscar">${S.canWrite?`<button class="btn addbtn" type="button" data-act="openadd" data-k="item">＋ Añadir</button>`:""}</div>
     </div>
     <div class="body">
-      ${S.canWrite&&pcSec?pcForm(own):S.canWrite?`<form class="additem" id="fItem">
+      ${S.canWrite?sheet("item",(pcSec?"Añadir photocard":"Añadir álbum o merch")+" · "+(own?"Tengo":"Quiero"),pcSec?pcForm(own):`<form class="additem" id="fItem">
         ${S.assets?`<button type="button" class="pcpick" data-act="pickpc" aria-label="Elegir foto">${S.pcPrev?`<img src="${S.pcPrev}" alt="Vista previa">`:`<span>＋<small>Foto</small></span>`}</button>`:""}
         <div class="mfields">
         <label class="name"><span class="label">${own?"Qué tienes":"Qué quieres"}</span><input type="text" id="iName" placeholder="p. ej. 5-STAR (Limited)" maxlength="80" required></label>
@@ -982,7 +1008,7 @@ function render(){
         <button class="btn" type="submit" ${S.pcBusy?"disabled":""}>${S.pcBusy?"Subiendo…":"Añadir"}</button>
         <label class="full"><span class="label">Notas (tienda, fecha, preventa…)</span><input type="text" id="iNotes" maxlength="200"></label>
         </div>
-      </form>`:`<p class="ro">Estás viendo la colección en modo lectura.</p>`}
+      </form>`):`<p class="ro">Estás viendo la colección en modo lectura.</p>`}
       ${pcSec&&members.length?`<div class="mchips" aria-label="Filtrar por miembro"><button class="mchip" data-m="" aria-pressed="${!S.member}">Todos</button>${members.map(m=>`<button class="mchip" data-m="${esc(m)}" aria-pressed="${S.member===m}">${esc(m)}</button>`).join("")}</div>`:""}
       ${list.length?`<div class="${pcSec?"pcgrid":"items"}">${list.map(pcSec?pcCard:card).join("")}</div>`:`<div class="empty"><span class="sleeve"></span><h3>${q||S.member&&pcSec?"Nada coincide con el filtro":pcSec?(own?"Aún no tienes photocards apuntadas":"No hay photocards en tu lista de deseos"):own?"Aún no has apuntado nada que tengas":"Tu lista de deseos está vacía"}</h3><p>${q||S.member&&pcSec?"Prueba con otra palabra o elige «Todos».":pcSec?"Sube la foto de la photocard arriba, con el miembro y el álbum.":own?"Añádelo arriba o marca algo de «Quiero» como ¡Conseguido!":"Apunta arriba el próximo álbum o merch que quieras de "+esc(g.name)+"."}</p></div>`}
     </div>
@@ -1013,7 +1039,10 @@ async function write(fn){
 }
 
 document.addEventListener("click",e=>{
+  if(e.target.classList&&e.target.classList.contains("sheet")){S.adding=null;render();return;}
   const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.act==="openadd"){S.adding=b.dataset.k;S.confirm=null;render();setTimeout(()=>{const f=document.querySelector(".sheet.open input:not([type=file]),.sheet.open select");if(f)f.focus();},60);return;}
+  if(b.dataset.act==="closeadd"){S.adding=null;render();return;}
   if(b.id==="themeBtn"){const n=isDark()?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("kp-theme",n)}catch(e){}syncThemeBtn();return;}
   if(b.dataset.g){S.gedit=null;S.sel=b.dataset.g;S.q="";S.member="";S.confirm=null;$("#main").innerHTML="";render();return;}
   if(b.dataset.hg){S.sel=b.dataset.hg;S.q="";S.member="";if(b.dataset.hsec)S.sec=b.dataset.hsec;if(b.dataset.htab)S.tab=b.dataset.htab;goApp("kpop");return;}
@@ -1188,6 +1217,12 @@ document.addEventListener("submit",e=>{
   }
 });
 document.addEventListener("toggle",e=>{if(e.target&&e.target.id==="addWrap")S.addOpen=e.target.open;},true);
+document.addEventListener("submit",e=>{
+  if(!S.adding||!e.target.closest(".sheet"))return;
+  const req=e.target.querySelector("[required]");if(req&&!req.value.trim())return;
+  if(e.target.id==="fPc"&&!S.pcFile&&!(($("#pMember")||{}).value||"").trim()&&!(($("#pName")||{}).value||"").trim())return;
+  setTimeout(()=>{S.adding=null;render();},0);
+},true);
 document.addEventListener("change",e=>{
   if(e.target.id==="photoIn"&&S.sel)setPhoto(S.sel,e.target.files[0]);
   if(e.target.id==="mType"&&S.shs[S.app]){S.shs[S.app].form=e.target.value;render();return;}
