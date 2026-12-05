@@ -13,7 +13,10 @@ import { firebaseConfig } from "./firebase-config.js";
 
 const $ = (s) => document.querySelector(s);
 
-const COLS = ["groups", "items", "games", "media", "anime", "manga", "books"];
+const COLS = ["groups", "items", "games", "media", "anime", "manga", "books", "tasks"];
+// La agenda (tasks) se guarda aparte, en private/{uid}: nunca se comparte con el enlace.
+const PRIVATE = ["tasks"];
+const segs = (uid, c) => PRIVATE.includes(c) ? ["private", uid, c] : ["users", uid, c];
 const GIF = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
 const login = $("#login");
@@ -77,7 +80,7 @@ function makeApi(uid) {
   });
   const db = {
     collection(c) {
-      const cr = collection(fs, "users", uid, c);
+      const cr = collection(fs, ...segs(uid, c));
       return {
         path: cr.path,
         doc: (id) => ref(id ? doc(cr, id) : doc(cr)),
@@ -89,7 +92,7 @@ function makeApi(uid) {
         }
       };
     },
-    doc: (p) => ref(doc(fs, "users", uid, ...p.split("/")))
+    doc: (p) => { const parts = p.split("/"); return ref(doc(fs, ...segs(uid, parts[0]), ...parts.slice(1))); }
   };
   const assets = {
     async upload(blob) {
@@ -112,7 +115,7 @@ function makeApi(uid) {
 async function exportAll(uid) {
   const out = { app: "mi-coleccion", version: 1, exportedAt: new Date().toISOString(), collections: {}, photos: {} };
   for (const c of COLS) {
-    const s = await getDocs(collection(fs, "users", uid, c));
+    const s = await getDocs(collection(fs, ...segs(uid, c)));
     out.collections[c] = {};
     s.forEach((d) => { out.collections[c][d.id] = d.data(); });
   }
@@ -139,7 +142,7 @@ async function importAll(uid, file, say) {
   for (const c of COLS) for (const [id, d] of Object.entries(j.collections[c] || {})) ops.push([c, id, d]);
   for (let i = 0; i < ops.length; i += 400) {
     const b = writeBatch(fs);
-    ops.slice(i, i + 400).forEach(([c, id, d]) => b.set(doc(fs, "users", uid, c, id), d));
+    ops.slice(i, i + 400).forEach(([c, id, d]) => b.set(doc(fs, ...segs(uid, c), id), d));
     say(`Importando datos… ${Math.min(i + 400, ops.length)}/${ops.length}`);
     await b.commit();
   }
