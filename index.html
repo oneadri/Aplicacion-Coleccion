@@ -191,6 +191,9 @@ body[data-app="agenda"]{--sec:var(--violet)}
 .tnotes{font-size:.83rem;color:var(--muted);overflow-wrap:anywhere}
 .acts.tacts{margin:0;padding:0;flex:none}
 .tclear{display:flex;justify-content:flex-end}
+.addpc.tform{display:block}
+.tform .pcfields{grid-template-columns:1fr 1fr}
+@media (max-width:540px){.tform .pcfields{grid-template-columns:1fr 1fr}.tform .pcfields label:first-child,.tform .pcfields .full{grid-column:1/-1}}
 .tform input[type=date],.tform input[type=time]{width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-width:0;font:inherit;color:inherit}
 .tools .search{margin-bottom:0}
 .addbtn{white-space:nowrap}
