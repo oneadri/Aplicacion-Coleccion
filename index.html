@@ -1042,12 +1042,12 @@ function calendarView(all,ok){
   let cells="";
   for(let i=0;i<weeks*7;i++){
     const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),ds=ymdStr(d),ts=(byDay[ds]||[]).sort(tsort);
-    const out=d.getMonth()!==S.calM,late=ds<today&&ts.some(t=>!t.done),pendN=ts.filter(t=>!t.done).length;
-    const lbl=`${d.getDate()} de ${MESES[d.getMonth()]}: ${ts.length?ts.length+" tarea"+(ts.length>1?"s":""):"sin tareas"}`;
-    cells+=`<button type="button" class="cday${out?" out":""}${ds===today?" today":""}${ds===S.calSel?" sel":""}${late?" haslate":""}${ts.length&&!pendN?" alldone":""}" data-day="${ds}" aria-label="${lbl}" aria-pressed="${ds===S.calSel}">
+    const out=d.getMonth()!==S.calM,pts=ts.filter(t=>!t.done),late=ds<today&&pts.length>0;
+    const lbl=`${d.getDate()} de ${MESES[d.getMonth()]}: ${pts.length?pts.length+" tarea"+(pts.length>1?"s":"")+" pendiente"+(pts.length>1?"s":""):"sin tareas pendientes"}`;
+    cells+=`<button type="button" class="cday${out?" out":""}${ds===today?" today":""}${ds===S.calSel?" sel":""}${late?" haslate":""}" data-day="${ds}" aria-label="${lbl}" aria-pressed="${ds===S.calSel}">
       <span class="dnum">${d.getDate()}</span>
-      <span class="dtasks">${ts.slice(0,3).map(t=>`<span class="dchip${t.done?" done":""}${t.prio==="high"&&!t.done?" high":""}">${t.time?`<b>${esc(t.time)}</b> `:""}${esc(t.title)}</span>`).join("")}${ts.length>3?`<span class="dmore">+${ts.length-3} más</span>`:""}</span>
-      ${ts.length?`<span class="ddots">${ts.slice(0,4).map(t=>`<i class="${t.done?"done":""}${t.prio==="high"&&!t.done?" high":""}"></i>`).join("")}</span>`:""}
+      <span class="dtasks">${pts.slice(0,3).map(t=>`<span class="dchip${t.prio==="high"?" high":""}">${t.time?`<b>${esc(t.time)}</b> `:""}${esc(t.title)}</span>`).join("")}${pts.length>3?`<span class="dmore">+${pts.length-3} más</span>`:""}</span>
+      ${pts.length?`<span class="ddots">${pts.slice(0,4).map(t=>`<i class="${t.prio==="high"?"high":""}"></i>`).join("")}</span>`:""}
     </button>`;
   }
   const [sy,sm,sd]=S.calSel.split("-").map(Number),selDate=new Date(sy,sm-1,sd);
