@@ -215,8 +215,13 @@ body[data-app="agenda"]{--sec:var(--violet)}
 .rstep:hover .rx,.rx:focus-visible{opacity:1}
 .rx:hover{color:var(--accent)}
 @media (hover:none){.rx{opacity:.6}}
-.raddstep input{width:100%;background:transparent;border:1px dashed var(--line);border-radius:8px;padding:7px 10px;font-size:.88rem}
-.raddstep input:focus{border-style:solid}
+.rsedit{display:flex;flex-direction:column;gap:6px}
+.rsedit .rx{opacity:1}
+.rsedit .rstep{background:var(--sunk)}
+.rsdot{flex:none;width:18px;text-align:center;color:var(--muted);font-weight:800}
+.rsedit .rstep.done .rsdot{color:var(--own)}
+.rsaddrow{display:flex;gap:8px}
+.rsaddrow input{flex:1;min-width:0}
 .rdone{margin:0;font-weight:700;color:var(--own)}
 .rcard .acts{padding-top:0}
 .rcard.editing{display:block}
@@ -616,7 +621,7 @@ S.app=fromHash(location.hash)||"home";
 function goApp(a){S.app=a;S.editing=null;S.confirm=null;S.plat="";clearPc();const h=HASH[a]||"#inicio";if(location.hash!==h){try{history.replaceState(null,"",h)}catch(e){location.hash=h}}$("#main").innerHTML="";render();try{window.scrollTo(0,0)}catch(e){}}
 window.addEventListener("hashchange",()=>{const a=fromHash(location.hash);if(a&&a!==S.app)goApp(a);});
 let toastT=null;function toast(m){status(m);clearTimeout(toastT);toastT=setTimeout(()=>status(""),2600);}
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.adding){S.adding=null;render();return;}if(e.key==="Escape"&&S.editing){S.editing=null;render();}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("rsadd")){e.preventDefault();const bt=document.querySelector(`[data-act="raddstep"][data-i="${e.target.dataset.rid}"]`);if(bt)bt.click();return;}if(e.key==="Escape"&&S.adding){S.adding=null;render();return;}if(e.key==="Escape"&&S.editing){S.editing=null;render();}});
 const isPc=i=>i.kind==="Photocard";
 try{const sc=localStorage.getItem("kp-sec");if(sc==="pc"||sc==="merch")S.sec=sc;}catch(e){}
 const upErr=e=>{const c=e&&e.code;return c==="quota_exceeded"||c==="too_large"?"La foto es demasiado grande o no queda espacio. Prueba con otra imagen.":c==="invalid_request"?"Ese formato de imagen no se puede usar. Prueba con JPG o PNG.":c==="invalid_argument"?"No tienes permiso para editar esta colección.":"No se pudo guardar. Revisa la conexión e inténtalo de nuevo.";};
@@ -792,6 +797,7 @@ function routeFields(p,r){
       <label class="full"><span class="label">Objetivo</span><input type="text" id="${p}Title" value="${esc(r.title||"")}" placeholder="p. ej. Furina, Acheron, Arma de Raiden…" maxlength="80" required></label>
       ${p==="r"?`<label class="full"><span class="label">Pasos (uno por línea)</span><textarea id="rSteps" rows="5" placeholder="Subir a nivel 90&#10;Talentos 9/9/9&#10;Conseguir arma…"></textarea></label>
       <button type="button" class="btn sm ghost full" data-act="rtpl">✨ Rellenar con los pasos típicos</button>`:""}
+      ${p==="er"?`<div class="full rsedit"><span class="label">Pasos</span>${(r.steps||[]).length?`<ul class="rsteps">${(r.steps||[]).map((s,i)=>`<li class="rstep${s.done?" done":""}"><span class="rsdot">${s.done?"✓":"•"}</span><span class="rstext">${esc(s.text)}</span><button type="button" class="rx" data-act="rdelstep" data-i="${r.id}" data-s="${i}" aria-label="Quitar paso: ${esc(s.text)}" title="Quitar paso">✕</button></li>`).join("")}</ul>`:`<p class="meta">Aún no tiene pasos.</p>`}<div class="rsaddrow"><input type="text" id="rs-${r.id}" class="rsadd" data-rid="${r.id}" placeholder="Nuevo paso…" maxlength="120" aria-label="Nuevo paso"><button type="button" class="btn sm ghost" data-act="raddstep" data-i="${r.id}">＋ Añadir</button></div></div>`:""}
       <label class="full"><span class="label">Notas</span><input type="text" id="${p}Notes" value="${esc(r.notes||"")}" maxlength="200" placeholder="Materiales, jefe semanal, banner…"></label>
       ${p==="r"?`<button class="btn full" type="submit" ${S.pcBusy?"disabled":""}>${S.pcBusy?"Subiendo…":"Crear objetivo"}</button>`:`<div class="editacts full"><button class="btn sm" type="submit">Guardar</button><button class="btn sm ghost" type="button" data-act="canceledit">Cancelar</button></div>`}
     </div>`;
@@ -809,11 +815,10 @@ function routeCard(r){
       ${n?`<span class="rpct num">${nd}/${n}</span>`:""}
     </header>
     ${n?`<div class="epbar"><span style="width:${pct}%"></span></div>`:""}
-    ${n?`<ul class="rsteps">${steps.map((s,i)=>`<li class="rstep${s.done?" done":""}"><button class="tcheck sm" data-act="rstep" data-i="${r.id}" data-s="${i}" aria-pressed="${!!s.done}" aria-label="${s.done?"Desmarcar":"Marcar"}: ${esc(s.text)}"${ed?"":" disabled"}>${s.done?"✓":""}</button><span class="rstext">${esc(s.text)}</span>${ed?`<button class="rx" data-act="rdelstep" data-i="${r.id}" data-s="${i}" aria-label="Quitar paso" title="Quitar paso">✕</button>`:""}</li>`).join("")}</ul>`:`<p class="meta">Aún no tiene pasos.</p>`}
-    ${ed?`<form class="raddstep" data-raddstep="${r.id}"><input type="text" id="rs-${r.id}" placeholder="＋ Añadir paso…" maxlength="120" aria-label="Añadir paso a ${esc(r.title)}"></form>`:""}
+    ${n?`<ul class="rsteps">${steps.map((s,i)=>`<li class="rstep${s.done?" done":""}"><button class="tcheck sm" data-act="rstep" data-i="${r.id}" data-s="${i}" aria-pressed="${!!s.done}" aria-label="${s.done?"Desmarcar":"Marcar"}: ${esc(s.text)}"${ed?"":" disabled"}>${s.done?"✓":""}</button><span class="rstext">${esc(s.text)}</span></li>`).join("")}</ul>`:`<p class="meta">Aún no tiene pasos. Pulsa ✏️ para añadirlos.</p>`}
     ${r.notes?`<p class="meta">${esc(r.notes)}</p>`:""}
     ${full?`<p class="rdone">🏆 ¡Objetivo completado!</p>`:""}
-    ${ed?`<div class="acts">${c?`<span class="confirm full">¿Borrar este objetivo? <button class="del" data-act="rdel" data-i="${r.id}">Sí, borrar</button><button data-act="cancel">No</button></span>`:`<span class="icons">${S.assets&&!r.photo?`<button class="ib" data-act="pcphoto" data-i="${r.id}" aria-label="Añadir foto" title="Añadir foto">${ICON.cam}</button>`:""}<button class="ib" data-act="redit" data-i="${r.id}" aria-label="Editar" title="Editar">${ICON.edit}</button><button class="ib del" data-act="askitem" data-i="${r.id}" aria-label="Borrar" title="Borrar">${ICON.trash}</button></span>`}</div>`:""}
+    ${ed?`<div class="acts">${c?`<span class="confirm full">¿Borrar este objetivo? <button class="del" data-act="rdel" data-i="${r.id}">Sí, borrar</button><button data-act="cancel">No</button></span>`:`<span class="icons">${S.assets&&!r.photo?`<button class="ib" data-act="pcphoto" data-i="${r.id}" aria-label="Añadir foto" title="Añadir foto">${ICON.cam}</button>`:""}<button class="ib" data-act="redit" data-i="${r.id}" aria-label="Editar objetivo y pasos" title="Editar objetivo y pasos">${ICON.edit}</button><button class="ib del" data-act="askitem" data-i="${r.id}" aria-label="Borrar" title="Borrar">${ICON.trash}</button></span>`}</div>`:""}
   </article>`;
 }
 function renderRoutes(){
@@ -1389,6 +1394,7 @@ document.addEventListener("click",e=>{
   if(a==="tclearok"){S.confirm=null;const ids=S.tasks.filter(t=>t.done).map(t=>t.id);write(async()=>{for(const i of ids)await db.doc("tasks/"+i).delete();});return;}
   if(a==="rtpl"){const tpl=routeTpl(($("#rGame")||{}).value,($("#rKind")||{}).value);const ta=$("#rSteps");if(ta){if(!tpl.length){toast("Este tipo no tiene pasos típicos: escríbelos tú.");return;}const cur=ta.value.trim();ta.value=(cur?cur+"\n":"")+tpl.join("\n");ta.focus();}return;}
   if(a==="rstep"){const r=S.routes.find(x=>x.id===id);if(!r)return;const i=+b.dataset.s;const steps=(r.steps||[]).map((s,j)=>j===i?{...s,done:!s.done}:s);const was=routeFull(r);write(()=>db.doc("routes/"+id).update({steps,updatedAt:Date.now()}));if(!was&&steps.length&&steps.every(s=>s.done))toast("🏆 ¡Objetivo completado! Movido a Completados");return;}
+  if(a==="raddstep"){const r=S.routes.find(x=>x.id===id),inp=document.getElementById("rs-"+id);if(!r||!inp)return;const text=inp.value.trim();if(!text){inp.focus();return;}inp.value="";write(()=>db.doc("routes/"+id).update({steps:[...(r.steps||[]),{text,done:false}],updatedAt:Date.now()}));setTimeout(()=>{const el=document.getElementById("rs-"+id);if(el)el.focus();},80);return;}
   if(a==="rdelstep"){const r=S.routes.find(x=>x.id===id);if(!r)return;const i=+b.dataset.s;const steps=(r.steps||[]).filter((s,j)=>j!==i);write(()=>db.doc("routes/"+id).update({steps,updatedAt:Date.now()}));return;}
   if(a==="redit"){S.confirm=null;S.editing=id;document.querySelectorAll(".editf").forEach(f=>f.remove());render();const el=$("#erTitle");if(el)el.focus();return;}
   if(a==="rdel"){S.confirm=null;const ph=(S.routes.find(x=>x.id===id)||{}).photo;write(async()=>{await db.doc("routes/"+id).delete();if(ph&&S.assets)S.assets.delete(ph).catch(()=>{});});return;}
