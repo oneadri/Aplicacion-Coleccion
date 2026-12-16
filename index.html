@@ -191,6 +191,38 @@ body[data-app="agenda"]{--sec:var(--violet)}
 .tnotes{font-size:.83rem;color:var(--muted);overflow-wrap:anywhere}
 .acts.tacts{margin:0;padding:0;flex:none}
 .tclear{display:flex;justify-content:flex-end}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;align-items:start}
+.rcard{display:flex;flex-direction:column;gap:10px;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.rcard.full{border-color:color-mix(in srgb,var(--own) 45%,var(--line))}
+.rhead{display:flex;align-items:center;gap:12px;min-width:0}
+.rav{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;padding:0;border:0;background:var(--sunk);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--play);display:grid;place-items:center;font-family:var(--display);font-weight:700;color:var(--play)}
+.rcard.full .rav{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--own)}
+.rav img{width:100%;height:100%;object-fit:cover;display:block}
+.rti{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.rpct{flex:none;font-weight:800;color:var(--play)}
+.rcard.full .rpct{color:var(--own)}
+.rcard .epbar{margin-top:0}
+.rcard .epbar span{background:var(--play)}
+.rcard.full .epbar span{background:var(--own)}
+.rsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rstep{display:flex;align-items:center;gap:10px;padding:5px 4px;border-radius:6px}
+.rstep:hover{background:var(--surface)}
+.rstep.done .rstext{text-decoration:line-through;color:var(--muted)}
+.rstext{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.92rem}
+.tcheck.sm{width:22px;height:22px;font-size:.75rem;margin-top:0}
+.tcheck:disabled{cursor:default}
+.rx{flex:none;opacity:0;background:none;border:0;color:var(--muted);font-size:.8rem;padding:2px 6px;border-radius:4px}
+.rstep:hover .rx,.rx:focus-visible{opacity:1}
+.rx:hover{color:var(--accent)}
+@media (hover:none){.rx{opacity:.6}}
+.raddstep input{width:100%;background:transparent;border:1px dashed var(--line);border-radius:8px;padding:7px 10px;font-size:.88rem}
+.raddstep input:focus{border-style:solid}
+.rdone{margin:0;font-weight:700;color:var(--own)}
+.rcard .acts{padding-top:0}
+.rcard.editing{display:block}
+.addpc.rform textarea,.rform textarea{width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-width:0;font:inherit;color:inherit;resize:vertical}
+.rform .editacts{display:flex;gap:8px}
+.rcard .rform .pcfields{grid-template-columns:minmax(0,1fr)}
 .calwrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:18px;align-items:start}
 @media (max-width:900px){.calwrap{grid-template-columns:minmax(0,1fr)}}
 .calbox{min-width:0}
@@ -535,6 +567,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--sec);box-shadow:0 0 0
   <nav class="apps" aria-label="Apartados"><button class="appbtn" data-app="home" aria-pressed="true">🏠 Inicio</button><button class="appbtn" data-app="kpop" aria-pressed="false">💿 K-pop</button><button class="appbtn" data-app="games" aria-pressed="false">🎮 Juegos</button><button class="appbtn" data-app="media" aria-pressed="false">🎬 Pelis<span class="lg"> y series</span></button><button class="appbtn" data-app="anime" aria-pressed="false">🍥 Anime</button><button class="appbtn" data-app="manga" aria-pressed="false">📚 Manga</button><button class="appbtn" data-app="books" aria-pressed="false">📕 Libros</button><button class="appbtn appbtn-agenda" data-app="agenda" aria-pressed="false">📝 Agenda</button></nav>
   <p class="status" id="status">Cargando tu colección…</p>
   <datalist id="platList"><option>PC</option><option>PS5</option><option>PS4</option><option>Switch</option><option>Switch 2</option><option>Xbox Series</option><option>Steam Deck</option><option>Móvil</option><option>Retro</option></datalist>
+  <datalist id="gachaList"><option>Genshin Impact</option><option>Honkai: Star Rail</option><option>Zenless Zone Zero</option><option>Wuthering Waves</option><option>Honkai Impact 3rd</option></datalist>
   <datalist id="streamList"><option>Netflix</option><option>Disney+</option><option>Max</option><option>Prime Video</option><option>Apple TV+</option><option>Movistar Plus+</option><option>Filmin</option><option>SkyShowtime</option><option>Crunchyroll</option><option>Cine</option><option>Blu-ray / DVD</option></datalist>
   <datalist id="animeList"><option>Crunchyroll</option><option>Netflix</option><option>Prime Video</option><option>Disney+</option><option>Max</option><option>ADN</option><option>Cine</option></datalist>
   <datalist id="bookList"></datalist>
@@ -575,7 +608,7 @@ window.claude={use:async n=>{const api=await window.__fbReady;return api?api[n]|
 <script>
 const COLORS=["#e2307a","#ff6fa8","#f7a8c8","#e53935","#b71c3c","#f08a24","#ffb38a","#e2b714","#ffe066","#8bc34a","#22b893","#00897b","#9be7d8","#26c6da","#2d8fd9","#1a3e8c","#9cc9ff","#7b5cd6","#b39ddb","#c04fc0","#8d5a3b","#c8a27a","#5b5b6e","#bdbdc7","#ffffff","#111111"];
 const KINDS=["Álbum","Lightstick","Merch","Póster","Season's greetings","Otro"];
-const S={groups:[],items:[],sel:null,tab:"wish",color:COLORS[0],q:"",confirm:null,canWrite:false,ready:false,db:null,assets:null,uploading:null,sec:"merch",member:"",pcFile:null,pcPrev:null,pcBusy:false,pcTarget:null,editing:null,adding:null,tasks:[],ttab:"cal",calY:null,calM:null,calSel:null,ttag:"",tq:"",tasksErr:false,gedit:null,gcolor:null,media:[],anime:[],manga:[],books:[],shs:{media:{tab:"watching",type:"",plat:"",q:"",form:"movie"},anime:{tab:"watching",type:"",plat:"",q:"",form:"series"},manga:{tab:"watching",type:"",plat:"",q:"",form:"manga"},books:{tab:"watching",type:"",plat:"",q:"",form:"novel",own:""}},meType:null,app:"home",games:[],gtab:"playing",plat:"",gq:""};
+const S={groups:[],items:[],sel:null,tab:"wish",color:COLORS[0],q:"",confirm:null,canWrite:false,ready:false,db:null,assets:null,uploading:null,sec:"merch",member:"",pcFile:null,pcPrev:null,pcBusy:false,pcTarget:null,editing:null,adding:null,tasks:[],ttab:"cal",calY:null,calM:null,calSel:null,ttag:"",tq:"",tasksErr:false,gedit:null,gcolor:null,media:[],anime:[],manga:[],books:[],shs:{media:{tab:"watching",type:"",plat:"",q:"",form:"movie"},anime:{tab:"watching",type:"",plat:"",q:"",form:"series"},manga:{tab:"watching",type:"",plat:"",q:"",form:"manga"},books:{tab:"watching",type:"",plat:"",q:"",form:"novel",own:""}},meType:null,app:"home",games:[],gtab:"playing",plat:"",gq:"",gsec:"lib",routes:[],rtab:"open",rgame:"",rq:""};
 try{const gt=localStorage.getItem("kp-gtab");if(gt==="pending"||gt==="playing"||gt==="done")S.gtab=gt;}catch(e){}
 const HASH={home:"#inicio",kpop:"#kpop",games:"#juegos",media:"#pelis",anime:"#anime",manga:"#manga",books:"#libros",agenda:"#agenda"};
 const fromHash=h=>h==="#juegos"?"games":h==="#kpop"?"kpop":h==="#inicio"?"home":h==="#pelis"?"media":h==="#anime"?"anime":h==="#manga"?"manga":h==="#libros"?"books":h==="#agenda"?"agenda":null;
@@ -603,7 +636,7 @@ async function replacePcPhoto(id,file){
   S.uploading="i:"+id;render();status("Subiendo foto…");
   try{let b;try{b=await shrink(file)}catch(_){b=file}
     const r=await S.assets.upload(b,{type:b.type||"image/jpeg"});
-    const col=["games","media","anime","manga","books"].find(k=>S[k].some(x=>x.id===id))||"items";
+    const col=["games","media","anime","manga","books","routes"].find(k=>S[k].some(x=>x.id===id))||"items";
     const old=(S[col].find(x=>x.id===id)||{}).photo;
     await S.db.doc(col+"/"+id).update({photo:r.id});
     if(old&&old!==r.id)S.assets.delete(old).catch(()=>{});
@@ -730,6 +763,87 @@ function gameEdit(g){
     <div class="editacts"><button class="btn sm" type="submit">Guardar</button><button class="btn sm ghost" type="button" data-act="canceledit">Cancelar</button></div>
   </form>`;
 }
+const RKINDS=[["char","Personaje"],["weapon","Arma"],["explore","Exploración"],["event","Evento"],["other","Otro"]];
+const rKindL=k=>(RKINDS.find(x=>x[0]===k)||[,""])[1];
+function routeTpl(game,kind){
+  const g=(game||"").toLowerCase();
+  if(kind==="weapon")return ["Conseguir el arma","Subir de nivel","Refinar / superponer"];
+  if(kind==="explore")return ["Explorar la zona al 100 %","Abrir todos los cofres","Ofrendas / reputación","Misiones de mundo"];
+  if(kind==="event")return ["Completar la historia del evento","Completar los desafíos","Canjear la tienda del evento"];
+  if(kind!=="char")return [];
+  if(g.includes("genshin"))return ["Subir a nivel 90","Subir talentos","Conseguir arma","Conseguir set de artefactos","Mejorar artefactos","Constelaciones"];
+  if(g.includes("star rail")||g.includes("hsr"))return ["Subir a nivel 80","Subir rastros","Conseguir cono de luz","Conseguir reliquias","Conseguir ornamentos planares","Eidolones"];
+  if(g.includes("zenless")||g.includes("zzz"))return ["Subir a nivel 60","Subir habilidades","Conseguir motor W","Conseguir discos","Cinemas"];
+  if(g.includes("wuthering"))return ["Subir a nivel 90","Subir habilidades","Conseguir arma","Conseguir ecos","Secuencias"];
+  if(g.includes("honkai impact"))return ["Subir de nivel","Subir de rango","Conseguir arma","Conseguir estigmas"];
+  return ["Subir de nivel","Subir habilidades","Conseguir arma","Conseguir equipo"];
+}
+function gamesSections(){
+  const open=S.routes.filter(r=>!routeFull(r)).length;
+  return `<div class="sections"><button class="secbtn" data-gsec="lib" aria-pressed="${S.gsec!=="route"}"><span class="ic">🎮</span>Biblioteca<span class="pill num">${S.games.length}</span></button><button class="secbtn" data-gsec="route" aria-pressed="${S.gsec==="route"}"><span class="ic">🗺️</span>Hoja de ruta<span class="pill num">${open}</span></button></div>`;
+}
+const routeFull=r=>(r.steps||[]).length>0&&(r.steps||[]).every(s=>s.done);
+function routeFields(p,r){
+  r=r||{};
+  return `${S.assets&&p==="r"?`<button type="button" class="pcpick" data-act="pickpc" aria-label="Elegir foto">${S.pcPrev?`<img src="${S.pcPrev}" alt="Vista previa">`:`<span>＋<small>Foto</small></span>`}</button>`:""}
+    <div class="pcfields">
+      <label><span class="label">Juego</span><input type="text" id="${p}Game" list="gachaList" value="${esc(r.game||S.rgame||"")}" placeholder="Genshin Impact…" maxlength="50"></label>
+      <label><span class="label">Tipo</span><select id="${p}Kind">${RKINDS.map(([k,l])=>`<option value="${k}"${(r.kind||"char")===k?" selected":""}>${l}</option>`).join("")}</select></label>
+      <label class="full"><span class="label">Objetivo</span><input type="text" id="${p}Title" value="${esc(r.title||"")}" placeholder="p. ej. Furina, Acheron, Arma de Raiden…" maxlength="80" required></label>
+      ${p==="r"?`<label class="full"><span class="label">Pasos (uno por línea)</span><textarea id="rSteps" rows="5" placeholder="Subir a nivel 90&#10;Talentos 9/9/9&#10;Conseguir arma…"></textarea></label>
+      <button type="button" class="btn sm ghost full" data-act="rtpl">✨ Rellenar con los pasos típicos</button>`:""}
+      <label class="full"><span class="label">Notas</span><input type="text" id="${p}Notes" value="${esc(r.notes||"")}" maxlength="200" placeholder="Materiales, jefe semanal, banner…"></label>
+      ${p==="r"?`<button class="btn full" type="submit" ${S.pcBusy?"disabled":""}>${S.pcBusy?"Subiendo…":"Crear objetivo"}</button>`:`<div class="editacts full"><button class="btn sm" type="submit">Guardar</button><button class="btn sm ghost" type="button" data-act="canceledit">Cancelar</button></div>`}
+    </div>`;
+}
+function routeCard(r){
+  const ed=S.canWrite;
+  if(ed&&S.editing===r.id)return `<article class="rcard editing"><form class="editf rform" data-redit="${r.id}">${routeFields("er",r)}</form></article>`;
+  const steps=r.steps||[],nd=steps.filter(s=>s.done).length,n=steps.length,pct=n?Math.round(nd/n*100):0,full=routeFull(r);
+  const av=S.uploading==="i:"+r.id?"…":r.photo?`<img src="${blob(r.photo)}" alt="">`:esc(initials(r.title));
+  const c=S.confirm==="i:"+r.id;
+  return `<article class="rcard${full?" full":""}">
+    <header class="rhead">
+      ${ed&&S.assets?`<button class="rav" data-act="pcphoto" data-i="${r.id}" aria-label="${r.photo?"Cambiar":"Añadir"} foto">${av}</button>`:`<span class="rav">${av}</span>`}
+      <div class="rti"><span class="pcmem">${esc(r.title)}</span><span class="chiprow">${r.game?`<span class="plat">${esc(r.game)}</span>`:""}<span class="plat">${rKindL(r.kind||"char")}</span></span></div>
+      ${n?`<span class="rpct num">${nd}/${n}</span>`:""}
+    </header>
+    ${n?`<div class="epbar"><span style="width:${pct}%"></span></div>`:""}
+    ${n?`<ul class="rsteps">${steps.map((s,i)=>`<li class="rstep${s.done?" done":""}"><button class="tcheck sm" data-act="rstep" data-i="${r.id}" data-s="${i}" aria-pressed="${!!s.done}" aria-label="${s.done?"Desmarcar":"Marcar"}: ${esc(s.text)}"${ed?"":" disabled"}>${s.done?"✓":""}</button><span class="rstext">${esc(s.text)}</span>${ed?`<button class="rx" data-act="rdelstep" data-i="${r.id}" data-s="${i}" aria-label="Quitar paso" title="Quitar paso">✕</button>`:""}</li>`).join("")}</ul>`:`<p class="meta">Aún no tiene pasos.</p>`}
+    ${ed?`<form class="raddstep" data-raddstep="${r.id}"><input type="text" id="rs-${r.id}" placeholder="＋ Añadir paso…" maxlength="120" aria-label="Añadir paso a ${esc(r.title)}"></form>`:""}
+    ${r.notes?`<p class="meta">${esc(r.notes)}</p>`:""}
+    ${full?`<p class="rdone">🏆 ¡Objetivo completado!</p>`:""}
+    ${ed?`<div class="acts">${c?`<span class="confirm full">¿Borrar este objetivo? <button class="del" data-act="rdel" data-i="${r.id}">Sí, borrar</button><button data-act="cancel">No</button></span>`:`<span class="icons">${S.assets&&!r.photo?`<button class="ib" data-act="pcphoto" data-i="${r.id}" aria-label="Añadir foto" title="Añadir foto">${ICON.cam}</button>`:""}<button class="ib" data-act="redit" data-i="${r.id}" aria-label="Editar" title="Editar">${ICON.edit}</button><button class="ib del" data-act="askitem" data-i="${r.id}" aria-label="Borrar" title="Borrar">${ICON.trash}</button></span>`}</div>`:""}
+  </article>`;
+}
+function renderRoutes(){
+  setChrome();
+  const all=S.routes,open=all.filter(r=>!routeFull(r)),done=all.filter(routeFull);
+  const stepsLeft=open.reduce((n,r)=>n+(r.steps||[]).filter(s=>!s.done).length,0);
+  $("#totals").innerHTML=`<div class="chip play"><span class="label">En curso</span><b class="num">${open.length}</b></div><div class="chip pend"><span class="label">Pasos por hacer</span><b class="num">${stepsLeft}</b></div><div class="chip done"><span class="label">Completados</span><b class="num">${done.length}</b></div>`;
+  const games=[...new Set(all.map(r=>(r.game||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+  if(S.rgame&&!games.includes(S.rgame))S.rgame="";
+  const q=S.rq.trim().toLowerCase(),showDone=S.rtab==="done";
+  const ok=r=>(!S.rgame||(r.game||"").trim()===S.rgame)&&(!q||[r.title,r.game,r.notes,...(r.steps||[]).map(s=>s.text)].join(" ").toLowerCase().includes(q));
+  const list=(showDone?done:open).filter(ok).sort((a,b)=>showDone?(b.updatedAt||b.createdAt||0)-(a.updatedAt||a.createdAt||0):(a.createdAt||0)-(b.createdAt||0));
+  const filtered=q||S.rgame;
+  setMain(`<section class="page" style="--c:var(--play)">
+    <div class="banner">
+      <h2>Hoja de ruta</h2>
+      <p class="gsub">${all.length?`${open.length} objetivo${open.length===1?"":"s"} en curso · ${stepsLeft} paso${stepsLeft===1?"":"s"} por hacer`:"Apunta lo que quieres conseguir en tus juegos: subir personajes, su equipo, eventos…"}</p>
+    </div>
+    ${gamesSections()}
+    <div class="tabsbar">
+      <div class="tabs" role="tablist"><button class="tab" role="tab" data-rtab="open" aria-selected="${!showDone}">🗺️ En curso<span class="pill num">${open.length}</span></button><button class="tab" role="tab" data-rtab="done" aria-selected="${showDone}">🏆 Completados<span class="pill num">${done.length}</span></button></div>
+      <div class="tools"><input type="text" class="search" id="rq" placeholder="Buscar objetivo o paso…" value="${esc(S.rq)}" aria-label="Buscar objetivo">${S.canWrite?`<button class="btn addbtn" type="button" data-act="openadd" data-k="route">＋ Nuevo objetivo</button>`:""}</div>
+    </div>
+    <div class="body">
+      ${S.canWrite?sheet("route","Nuevo objetivo",`<form class="addpc rform" id="fRoute">${routeFields("r")}</form>`):""}
+      ${games.length>1?`<div class="mchips" aria-label="Filtrar por juego"><button class="mchip" data-rg="" aria-pressed="${!S.rgame}">Todos</button>${games.map(g=>`<button class="mchip" data-rg="${esc(g)}" aria-pressed="${S.rgame===g}">${esc(g)}</button>`).join("")}</div>`:""}
+      ${list.length?`<div class="rgrid">${list.map(routeCard).join("")}</div>`:`<div class="empty"><span class="sleeve"></span><h3>${filtered?"Nada coincide con el filtro":showDone?"Aún no has completado ningún objetivo":"No tienes objetivos en curso"}</h3><p>${filtered?"Prueba con otra palabra o elige «Todos».":showDone?"Cuando marques todos los pasos de un objetivo, aparecerá aquí.":"Pulsa «＋ Nuevo objetivo» para apuntar, por ejemplo, el próximo personaje que quieres subir."}</p></div>`}
+    </div>
+  </section>`);
+}
 function gameCard(g){
   const st=GST.find(x=>x.k===g.status)||GST[1],ed=S.canWrite&&S.assets;
   const img=S.uploading==="i:"+g.id?`<span class="ph">…</span>`:g.photo?`<img src="${blob(g.photo)}" alt="Portada de ${esc(g.title)}" loading="lazy">`:`<span class="ph">${esc(initials(g.title))}</span>`;
@@ -746,6 +860,7 @@ function gameCard(g){
   </article>`;
 }
 function renderGames(){
+  if(S.gsec==="route"){renderRoutes();return;}
   setChrome();
   const c={pending:0,playing:0,done:0};S.games.forEach(g=>{if(g.status in c)c[g.status]++;});
   const total=S.games.length,pct=total?Math.round(c.done/total*100):0;
@@ -761,6 +876,7 @@ function renderGames(){
       <p class="gsub">${total?`Has terminado ${c.done} de ${total} juego${total>1?"s":""} (${pct}%)`:"Apunta lo que estás jugando, lo que tienes pendiente y lo que ya has terminado."}</p>
       ${total?`<div class="gprog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>`:""}
     </div>
+    ${gamesSections()}
     <div class="tabsbar">
       <div class="tabs" role="tablist">${GST.map(s=>`<button class="tab" role="tab" data-gtab="${s.k}" aria-selected="${s.k===cur.k}">${s.ic} ${s.l}<span class="pill num">${c[s.k]}</span></button>`).join("")}</div>
       <div class="tools"><input type="text" class="search" id="gq" placeholder="Buscar juego…" value="${esc(S.gq)}" aria-label="Buscar juego">${S.canWrite?`<button class="btn addbtn" type="button" data-act="openadd" data-k="game">＋ Añadir</button>`:""}</div>
@@ -989,6 +1105,7 @@ function renderHome(){
       <div class="hbody">
         <div class="stats"><div class="chip play"><span class="label">En progreso</span><b class="num">${c.playing}</b></div><div class="chip pend"><span class="label">Pendientes</span><b class="num">${c.pending}</b></div><div class="chip done"><span class="label">Terminados</span><b class="num">${c.done}</b></div></div>
         <p class="meta">${playing.length?nowText("Jugando ahora",playing.map(g=>esc(g.title))):"No estás jugando a nada ahora mismo."}</p>
+        ${S.routes.some(r=>!routeFull(r))?`<p class="meta"><b>Hoja de ruta:</b> ${S.routes.filter(r=>!routeFull(r)).length} objetivo${S.routes.filter(r=>!routeFull(r)).length===1?"":"s"} en curso</p>`:""}
         <button class="btn" data-app="games" style="background:var(--play);box-shadow:0 6px 16px -8px var(--play);color:var(--surface)">Ir a mis juegos →</button>
       </div>
     </article>
@@ -1242,6 +1359,9 @@ document.addEventListener("click",e=>{
   if(b.dataset.day){S.calSel=b.dataset.day;const [y,m]=b.dataset.day.split("-").map(Number);S.calY=y;S.calM=m-1;S.editing=null;S.confirm=null;render();return;}
   if(b.dataset.ttab){S.ttab=b.dataset.ttab;S.confirm=null;S.editing=null;render();return;}
   if(b.dataset.tt!==undefined){S.ttag=b.dataset.tt;render();return;}
+  if(b.dataset.gsec){S.gsec=b.dataset.gsec;S.confirm=null;S.editing=null;clearPc();$("#main").innerHTML="";render();return;}
+  if(b.dataset.rtab){S.rtab=b.dataset.rtab;S.confirm=null;S.editing=null;render();return;}
+  if(b.dataset.rg!==undefined){S.rgame=b.dataset.rg;render();return;}
   if(b.dataset.gtab){S.gtab=b.dataset.gtab;S.confirm=null;S.editing=null;try{localStorage.setItem("kp-gtab",S.gtab)}catch(e){}render();return;}
   if(b.dataset.pf!==undefined){S.plat=b.dataset.pf;render();return;}
   if(b.dataset.sec){S.sec=b.dataset.sec;S.member="";clearPc();S.confirm=null;try{localStorage.setItem("kp-sec",S.sec)}catch(e){}$("#main").innerHTML="";render();return;}
@@ -1268,6 +1388,11 @@ document.addEventListener("click",e=>{
   if(a==="tdel"){S.confirm=null;write(()=>db.doc("tasks/"+id).delete());return;}
   if(a==="tclear"){S.confirm="tclear";render();return;}
   if(a==="tclearok"){S.confirm=null;const ids=S.tasks.filter(t=>t.done).map(t=>t.id);write(async()=>{for(const i of ids)await db.doc("tasks/"+i).delete();});return;}
+  if(a==="rtpl"){const tpl=routeTpl(($("#rGame")||{}).value,($("#rKind")||{}).value);const ta=$("#rSteps");if(ta){if(!tpl.length){toast("Este tipo no tiene pasos típicos: escríbelos tú.");return;}const cur=ta.value.trim();ta.value=(cur?cur+"\n":"")+tpl.join("\n");ta.focus();}return;}
+  if(a==="rstep"){const r=S.routes.find(x=>x.id===id);if(!r)return;const i=+b.dataset.s;const steps=(r.steps||[]).map((s,j)=>j===i?{...s,done:!s.done}:s);const was=routeFull(r);write(()=>db.doc("routes/"+id).update({steps,updatedAt:Date.now()}));if(!was&&steps.length&&steps.every(s=>s.done))toast("🏆 ¡Objetivo completado! Movido a Completados");return;}
+  if(a==="rdelstep"){const r=S.routes.find(x=>x.id===id);if(!r)return;const i=+b.dataset.s;const steps=(r.steps||[]).filter((s,j)=>j!==i);write(()=>db.doc("routes/"+id).update({steps,updatedAt:Date.now()}));return;}
+  if(a==="redit"){S.confirm=null;S.editing=id;document.querySelectorAll(".editf").forEach(f=>f.remove());render();const el=$("#erTitle");if(el)el.focus();return;}
+  if(a==="rdel"){S.confirm=null;const ph=(S.routes.find(x=>x.id===id)||{}).photo;write(async()=>{await db.doc("routes/"+id).delete();if(ph&&S.assets)S.assets.delete(ph).catch(()=>{});});return;}
   if(a==="gstart"){write(()=>db.doc("games/"+id).update({status:"playing",startedAt:Date.now()}));toast("Movido a En progreso ▶");return;}
   if(a==="gdone"){write(()=>db.doc("games/"+id).update({status:"done",finishedAt:Date.now()}));toast("¡Enhorabuena! Movido a Terminados 🏆");return;}
   if(a==="mstart"){const C=curShelf();if(!C)return;write(()=>db.doc(C.col+"/"+id).update({status:"watching",startedAt:Date.now()}));toast(C.toastStart);return;}
@@ -1370,6 +1495,38 @@ document.addEventListener("submit",e=>{
     const pr=document.getElementById("tPrio");if(pr)pr.value="normal";
     return;
   }
+  if(e.target.dataset&&e.target.dataset.raddstep){
+    const id=e.target.dataset.raddstep,r=S.routes.find(x=>x.id===id),inp=document.getElementById("rs-"+id);if(!r||!inp)return;
+    const text=inp.value.trim();if(!text)return;inp.value="";
+    write(()=>db.doc("routes/"+id).update({steps:[...(r.steps||[]),{text,done:false}],updatedAt:Date.now()}));
+    return;
+  }
+  if(e.target.dataset&&e.target.dataset.redit){
+    const id=e.target.dataset.redit,r=S.routes.find(x=>x.id===id);if(!r)return;
+    const v=k=>{const el=document.getElementById(k);return el?el.value.trim():"";};
+    const upd={title:v("erTitle")||r.title,game:v("erGame"),kind:v("erKind")||"char",notes:v("erNotes"),updatedAt:Date.now()};
+    S.editing=null;document.querySelectorAll(".editf").forEach(f=>f.remove());render();
+    write(()=>db.doc("routes/"+id).update(upd));
+    return;
+  }
+  if(e.target.id==="fRoute"){
+    if(S.pcBusy)return;
+    const v=k=>{const el=document.getElementById(k);return el?el.value.trim():"";};
+    const title=v("rTitle");if(!title)return;
+    const steps=(($("#rSteps")||{}).value||"").split("\n").map(s=>s.replace(/^[-•*\s]+/,"").trim()).filter(Boolean).map(text=>({text,done:false}));
+    const data={title,game:v("rGame"),kind:v("rKind")||"char",notes:v("rNotes"),steps,createdAt:Date.now(),updatedAt:Date.now()};
+    const file=S.pcFile;S.pcBusy=true;
+    (async()=>{
+      try{
+        if(file&&S.assets){status("Subiendo foto…");let b;try{b=await shrink(file)}catch(_){b=file}const r=await S.assets.upload(b,{type:b.type||"image/jpeg"});data.photo=r.id;}
+        await db.collection("routes").doc().set(data);
+        clearPc();["rTitle","rNotes","rSteps"].forEach(k=>{const el=document.getElementById(k);if(el)el.value="";});
+        status("");
+      }catch(err){if(data.photo&&S.assets)S.assets.delete(data.photo).catch(()=>{});status(upErr(err),true);}
+      finally{S.pcBusy=false;render();}
+    })();
+    return;
+  }
   if(e.target.id==="fGame"){
     if(S.pcBusy)return;
     const title=$("#nTitle").value.trim();if(!title)return;
@@ -1448,6 +1605,7 @@ document.addEventListener("input",e=>{
   if(e.target.id==="gColor"){S.color=e.target.value;document.querySelectorAll(".sw").forEach(x=>x.setAttribute("aria-pressed","false"));const sc=e.target.parentElement;sc.classList.add("on");sc.style.setProperty("--cc",S.color);return;}
   if(e.target.id==="mq"&&S.shs[S.app]){S.shs[S.app].q=e.target.value;const pos=e.target.selectionStart;render();const q=$("#mq");q.focus();q.setSelectionRange(pos,pos);return;}
   if(e.target.id==="tq"){S.tq=e.target.value;const pos=e.target.selectionStart;render();const q=$("#tq");q.focus();q.setSelectionRange(pos,pos);return;}
+  if(e.target.id==="rq"){S.rq=e.target.value;const pos=e.target.selectionStart;render();const q=$("#rq");q.focus();q.setSelectionRange(pos,pos);return;}
   if(e.target.id==="gq"){S.gq=e.target.value;const pos=e.target.selectionStart;render();const q=$("#gq");q.focus();q.setSelectionRange(pos,pos);return;}
   if(e.target.id==="q"){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$("#q");q.focus();q.setSelectionRange(pos,pos);}
 });
@@ -1467,6 +1625,7 @@ render();syncThemeBtn();
   db.collection("groups").onSnapshot(s=>{S.groups=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){got.g=true;S.ready=true;done();}render();},fail);
   ["media","anime","manga","books"].forEach(k=>db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));render();},fail));
   if(S.canWrite)db.collection("tasks").onSnapshot(s=>{S.tasks=s.docs.map(d=>({id:d.id,...d.data()}));S.tasksErr=false;if(S.app==="agenda")render();},()=>{S.tasksErr=true;if(S.app==="agenda")render();});
+  db.collection("routes").onSnapshot(s=>{S.routes=s.docs.map(d=>({id:d.id,...d.data()}));render();},fail);
   db.collection("games").onSnapshot(s=>{S.games=s.docs.map(d=>({id:d.id,...d.data()}));render();},fail);
   db.collection("items").onSnapshot(s=>{S.items=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){got.i=true;done();}render();},fail);
 })();

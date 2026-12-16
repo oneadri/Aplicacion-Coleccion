@@ -13,7 +13,7 @@ import { firebaseConfig } from "./firebase-config.js";
 
 const $ = (s) => document.querySelector(s);
 
-const COLS = ["groups", "items", "games", "media", "anime", "manga", "books", "tasks"];
+const COLS = ["groups", "items", "games", "media", "anime", "manga", "books", "routes", "tasks"];
 // La agenda (tasks) se guarda aparte, en private/{uid}: nunca se comparte con el enlace.
 const PRIVATE = ["tasks"];
 const segs = (uid, c) => PRIVATE.includes(c) ? ["private", uid, c] : ["users", uid, c];
