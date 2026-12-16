@@ -15,7 +15,7 @@ const $ = (s) => document.querySelector(s);
 
 const COLS = ["groups", "items", "games", "media", "anime", "manga", "books", "routes", "tasks"];
 // La agenda (tasks) se guarda aparte, en private/{uid}: nunca se comparte con el enlace.
-const PRIVATE = ["tasks"];
+const PRIVATE = ["tasks", "routes"];
 const segs = (uid, c) => PRIVATE.includes(c) ? ["private", uid, c] : ["users", uid, c];
 const GIF = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
@@ -109,6 +109,17 @@ function makeApi(uid) {
   };
   const user = { isOwner: () => true, canEdit: () => true, can: () => true, id: async () => uid, me: async () => ({ id: uid }) };
   return { db, assets, user };
+}
+
+// Mueve a la zona privada la hoja de ruta guardada antes en la zona compartible.
+async function migrateLegacy(uid) {
+  try {
+    const old = await getDocs(collection(fs, "users", uid, "routes"));
+    for (const d of old.docs) {
+      await setDoc(doc(fs, "private", uid, "routes", d.id), d.data());
+      await deleteDoc(doc(fs, "users", uid, "routes", d.id));
+    }
+  } catch (_) { /* sin permisos o sin conexión: se reintenta en la próxima carga */ }
 }
 
 // ---------- copia de seguridad ----------
@@ -244,7 +255,7 @@ else onAuthStateChanged(auth, (u) => {
   login.hidden = true;
   foot.hidden = false;
   $("#footUser").textContent = u.email || "";
-  if (!resolved) { resolved = true; shareUI(u.uid); window.__fbResolve(makeApi(u.uid)); }
+  if (!resolved) { resolved = true; shareUI(u.uid); window.__fbResolve(makeApi(u.uid)); migrateLegacy(u.uid); }
 });
 
 $("#footLogout").addEventListener("click", () => signOut(auth));

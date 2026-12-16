@@ -608,7 +608,7 @@ window.claude={use:async n=>{const api=await window.__fbReady;return api?api[n]|
 <script>
 const COLORS=["#e2307a","#ff6fa8","#f7a8c8","#e53935","#b71c3c","#f08a24","#ffb38a","#e2b714","#ffe066","#8bc34a","#22b893","#00897b","#9be7d8","#26c6da","#2d8fd9","#1a3e8c","#9cc9ff","#7b5cd6","#b39ddb","#c04fc0","#8d5a3b","#c8a27a","#5b5b6e","#bdbdc7","#ffffff","#111111"];
 const KINDS=["Álbum","Lightstick","Merch","Póster","Season's greetings","Otro"];
-const S={groups:[],items:[],sel:null,tab:"wish",color:COLORS[0],q:"",confirm:null,canWrite:false,ready:false,db:null,assets:null,uploading:null,sec:"merch",member:"",pcFile:null,pcPrev:null,pcBusy:false,pcTarget:null,editing:null,adding:null,tasks:[],ttab:"cal",calY:null,calM:null,calSel:null,ttag:"",tq:"",tasksErr:false,gedit:null,gcolor:null,media:[],anime:[],manga:[],books:[],shs:{media:{tab:"watching",type:"",plat:"",q:"",form:"movie"},anime:{tab:"watching",type:"",plat:"",q:"",form:"series"},manga:{tab:"watching",type:"",plat:"",q:"",form:"manga"},books:{tab:"watching",type:"",plat:"",q:"",form:"novel",own:""}},meType:null,app:"home",games:[],gtab:"playing",plat:"",gq:"",gsec:"lib",routes:[],rtab:"open",rgame:"",rq:""};
+const S={groups:[],items:[],sel:null,tab:"wish",color:COLORS[0],q:"",confirm:null,canWrite:false,ready:false,db:null,assets:null,uploading:null,sec:"merch",member:"",pcFile:null,pcPrev:null,pcBusy:false,pcTarget:null,editing:null,adding:null,tasks:[],ttab:"cal",calY:null,calM:null,calSel:null,ttag:"",tq:"",tasksErr:false,gedit:null,gcolor:null,media:[],anime:[],manga:[],books:[],shs:{media:{tab:"watching",type:"",plat:"",q:"",form:"movie"},anime:{tab:"watching",type:"",plat:"",q:"",form:"series"},manga:{tab:"watching",type:"",plat:"",q:"",form:"manga"},books:{tab:"watching",type:"",plat:"",q:"",form:"novel",own:""}},meType:null,app:"home",games:[],gtab:"playing",plat:"",gq:"",asec:"agenda",routes:[],rtab:"open",rgame:"",rq:""};
 try{const gt=localStorage.getItem("kp-gtab");if(gt==="pending"||gt==="playing"||gt==="done")S.gtab=gt;}catch(e){}
 const HASH={home:"#inicio",kpop:"#kpop",games:"#juegos",media:"#pelis",anime:"#anime",manga:"#manga",books:"#libros",agenda:"#agenda"};
 const fromHash=h=>h==="#juegos"?"games":h==="#kpop"?"kpop":h==="#inicio"?"home":h==="#pelis"?"media":h==="#anime"?"anime":h==="#manga"?"manga":h==="#libros"?"books":h==="#agenda"?"agenda":null;
@@ -778,9 +778,9 @@ function routeTpl(game,kind){
   if(g.includes("honkai impact"))return ["Subir de nivel","Subir de rango","Conseguir arma","Conseguir estigmas"];
   return ["Subir de nivel","Subir habilidades","Conseguir arma","Conseguir equipo"];
 }
-function gamesSections(){
-  const open=S.routes.filter(r=>!routeFull(r)).length;
-  return `<div class="sections"><button class="secbtn" data-gsec="lib" aria-pressed="${S.gsec!=="route"}"><span class="ic">🎮</span>Biblioteca<span class="pill num">${S.games.length}</span></button><button class="secbtn" data-gsec="route" aria-pressed="${S.gsec==="route"}"><span class="ic">🗺️</span>Hoja de ruta<span class="pill num">${open}</span></button></div>`;
+function agendaSections(){
+  const open=S.routes.filter(r=>!routeFull(r)).length,pend=S.tasks.filter(t=>!t.done).length;
+  return `<div class="sections"><button class="secbtn" data-asec="agenda" aria-pressed="${S.asec!=="route"}"><span class="ic">📅</span>Agenda<span class="pill num">${pend}</span></button><button class="secbtn" data-asec="route" aria-pressed="${S.asec==="route"}"><span class="ic">🗺️</span>Hoja de ruta<span class="pill num">${open}</span></button></div>`;
 }
 const routeFull=r=>(r.steps||[]).length>0&&(r.steps||[]).every(s=>s.done);
 function routeFields(p,r){
@@ -830,9 +830,9 @@ function renderRoutes(){
   setMain(`<section class="page" style="--c:var(--play)">
     <div class="banner">
       <h2>Hoja de ruta</h2>
-      <p class="gsub">${all.length?`${open.length} objetivo${open.length===1?"":"s"} en curso · ${stepsLeft} paso${stepsLeft===1?"":"s"} por hacer`:"Apunta lo que quieres conseguir en tus juegos: subir personajes, su equipo, eventos…"}</p>
+      <p class="gsub">🔒 Solo la ves tú · ${all.length?`${open.length} objetivo${open.length===1?"":"s"} en curso · ${stepsLeft} paso${stepsLeft===1?"":"s"} por hacer`:"Apunta lo que quieres conseguir en tus juegos: subir personajes, su equipo, eventos…"}</p>
     </div>
-    ${gamesSections()}
+    ${agendaSections()}
     <div class="tabsbar">
       <div class="tabs" role="tablist"><button class="tab" role="tab" data-rtab="open" aria-selected="${!showDone}">🗺️ En curso<span class="pill num">${open.length}</span></button><button class="tab" role="tab" data-rtab="done" aria-selected="${showDone}">🏆 Completados<span class="pill num">${done.length}</span></button></div>
       <div class="tools"><input type="text" class="search" id="rq" placeholder="Buscar objetivo o paso…" value="${esc(S.rq)}" aria-label="Buscar objetivo">${S.canWrite?`<button class="btn addbtn" type="button" data-act="openadd" data-k="route">＋ Nuevo objetivo</button>`:""}</div>
@@ -860,7 +860,6 @@ function gameCard(g){
   </article>`;
 }
 function renderGames(){
-  if(S.gsec==="route"){renderRoutes();return;}
   setChrome();
   const c={pending:0,playing:0,done:0};S.games.forEach(g=>{if(g.status in c)c[g.status]++;});
   const total=S.games.length,pct=total?Math.round(c.done/total*100):0;
@@ -876,7 +875,6 @@ function renderGames(){
       <p class="gsub">${total?`Has terminado ${c.done} de ${total} juego${total>1?"s":""} (${pct}%)`:"Apunta lo que estás jugando, lo que tienes pendiente y lo que ya has terminado."}</p>
       ${total?`<div class="gprog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct}%"></span></div>`:""}
     </div>
-    ${gamesSections()}
     <div class="tabsbar">
       <div class="tabs" role="tablist">${GST.map(s=>`<button class="tab" role="tab" data-gtab="${s.k}" aria-selected="${s.k===cur.k}">${s.ic} ${s.l}<span class="pill num">${c[s.k]}</span></button>`).join("")}</div>
       <div class="tools"><input type="text" class="search" id="gq" placeholder="Buscar juego…" value="${esc(S.gq)}" aria-label="Buscar juego">${S.canWrite?`<button class="btn addbtn" type="button" data-act="openadd" data-k="game">＋ Añadir</button>`:""}</div>
@@ -1105,7 +1103,6 @@ function renderHome(){
       <div class="hbody">
         <div class="stats"><div class="chip play"><span class="label">En progreso</span><b class="num">${c.playing}</b></div><div class="chip pend"><span class="label">Pendientes</span><b class="num">${c.pending}</b></div><div class="chip done"><span class="label">Terminados</span><b class="num">${c.done}</b></div></div>
         <p class="meta">${playing.length?nowText("Jugando ahora",playing.map(g=>esc(g.title))):"No estás jugando a nada ahora mismo."}</p>
-        ${S.routes.some(r=>!routeFull(r))?`<p class="meta"><b>Hoja de ruta:</b> ${S.routes.filter(r=>!routeFull(r)).length} objetivo${S.routes.filter(r=>!routeFull(r)).length===1?"":"s"} en curso</p>`:""}
         <button class="btn" data-app="games" style="background:var(--play);box-shadow:0 6px 16px -8px var(--play);color:var(--surface)">Ir a mis juegos →</button>
       </div>
     </article>
@@ -1189,6 +1186,7 @@ function calendarView(all,ok){
 function renderAgenda(){
   setChrome();
   if(document.body.classList.contains("viewer")){$("#totals").innerHTML="";setMain(`<section class="welcome"><h2>Sección privada</h2><p>La agenda solo la puede ver la persona titular de la cuenta.</p></section>`);return;}
+  if(S.asec==="route"){renderRoutes();return;}
   const all=S.tasks,pend=all.filter(t=>!t.done),done=all.filter(t=>t.done);
   const nLate=pend.filter(t=>tBucket(t)==="late").length,nToday=pend.filter(t=>tBucket(t)==="today").length;
   $("#totals").innerHTML=`<div class="chip pend"><span class="label">Pendientes</span><b class="num">${pend.length}</b></div><div class="chip cine"><span class="label">Para hoy</span><b class="num">${nToday}</b></div><div class="chip wish"><span class="label">Atrasadas</span><b class="num">${nLate}</b></div>`;
@@ -1210,6 +1208,7 @@ function renderAgenda(){
       :`<div class="empty"><span class="sleeve"></span><h3>${filtered?"Nada coincide con el filtro":"Aún no has terminado ninguna tarea"}</h3><p>${filtered?"Prueba con otra palabra o quita el filtro.":"Cuando marques una tarea como hecha, aparecerá aquí."}</p></div>`;
   }
   setMain(`<section class="page agenda">
+    ${agendaSections()}
     <div class="tabsbar">
       <div class="tabs" role="tablist"><button class="tab" role="tab" data-ttab="cal" aria-selected="${showCal}">📅 Calendario</button><button class="tab" role="tab" data-ttab="pend" aria-selected="${!showDone&&!showCal}">📋 Lista<span class="pill num">${pend.length}</span></button><button class="tab" role="tab" data-ttab="done" aria-selected="${showDone}">✓ Hechas<span class="pill num">${done.length}</span></button></div>
       <div class="tools"><input type="text" class="search" id="tq" placeholder="Buscar tarea…" value="${esc(S.tq)}" aria-label="Buscar tarea">${S.canWrite?`<button class="btn addbtn" type="button" data-act="openadd" data-k="task">＋ Nueva tarea</button>`:""}</div>
@@ -1359,7 +1358,7 @@ document.addEventListener("click",e=>{
   if(b.dataset.day){S.calSel=b.dataset.day;const [y,m]=b.dataset.day.split("-").map(Number);S.calY=y;S.calM=m-1;S.editing=null;S.confirm=null;render();return;}
   if(b.dataset.ttab){S.ttab=b.dataset.ttab;S.confirm=null;S.editing=null;render();return;}
   if(b.dataset.tt!==undefined){S.ttag=b.dataset.tt;render();return;}
-  if(b.dataset.gsec){S.gsec=b.dataset.gsec;S.confirm=null;S.editing=null;clearPc();$("#main").innerHTML="";render();return;}
+  if(b.dataset.asec){S.asec=b.dataset.asec;S.confirm=null;S.editing=null;clearPc();$("#main").innerHTML="";render();return;}
   if(b.dataset.rtab){S.rtab=b.dataset.rtab;S.confirm=null;S.editing=null;render();return;}
   if(b.dataset.rg!==undefined){S.rgame=b.dataset.rg;render();return;}
   if(b.dataset.gtab){S.gtab=b.dataset.gtab;S.confirm=null;S.editing=null;try{localStorage.setItem("kp-gtab",S.gtab)}catch(e){}render();return;}
@@ -1625,7 +1624,7 @@ render();syncThemeBtn();
   db.collection("groups").onSnapshot(s=>{S.groups=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){got.g=true;S.ready=true;done();}render();},fail);
   ["media","anime","manga","books"].forEach(k=>db.collection(k).onSnapshot(s=>{S[k]=s.docs.map(d=>({id:d.id,...d.data()}));render();},fail));
   if(S.canWrite)db.collection("tasks").onSnapshot(s=>{S.tasks=s.docs.map(d=>({id:d.id,...d.data()}));S.tasksErr=false;if(S.app==="agenda")render();},()=>{S.tasksErr=true;if(S.app==="agenda")render();});
-  db.collection("routes").onSnapshot(s=>{S.routes=s.docs.map(d=>({id:d.id,...d.data()}));render();},fail);
+  if(S.canWrite)db.collection("routes").onSnapshot(s=>{S.routes=s.docs.map(d=>({id:d.id,...d.data()}));if(S.app==="agenda")render();},()=>{S.tasksErr=true;if(S.app==="agenda")render();});
   db.collection("games").onSnapshot(s=>{S.games=s.docs.map(d=>({id:d.id,...d.data()}));render();},fail);
   db.collection("items").onSnapshot(s=>{S.items=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata.fromCache){got.i=true;done();}render();},fail);
 })();
